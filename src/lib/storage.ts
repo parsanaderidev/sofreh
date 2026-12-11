@@ -1,0 +1,237 @@
+import type {
+  HouseholdSettings,
+  SofrehPersistedState,
+  SofrehStorageAdapter,
+  WeeklyPlan,
+} from "./types";
+import {
+  DEFAULT_HOUSEHOLD_SETTINGS,
+  EMPTY_WEEKLY_PLAN,
+  MEAL_SLOT_ORDER,
+  WEEKDAY_ORDER,
+} from "./types";
+
+export const STORAGE_KEY = "sofreh:state:v1";
+export const CURRENT_SCHEMA_VERSION = 1;
+
+function cloneEmptyPlan(): WeeklyPlan {
+  return {
+    shanbeh: {},
+    yekshanbeh: {},
+    doshanbeh: {},
+    seshanbeh: {},
+    chaharshanbeh: {},
+    panjshanbeh: {},
+    jomeh: {},
+  };
+}
+
+/**
+ * Sensible starter meal plan so a first-time user immediately sees
+ * how Sofreh works without staring at an empty grid.
+ */
+export function createStarterState(): SofrehPersistedState {
+  const starterPlan = cloneEmptyPlan();
+  starterPlan.shanbeh = {
+    breakfast: { recipeId: "omelet-gojeh" },
+    lunch: { recipeId: "ghormeh-sabzi" },
+    dinner: { recipeId: "kuku-sabzi" },
+  };
+  starterPlan.yekshanbeh = {
+    breakfast: { recipeId: "nan-panir-gerdu" },
+    lunch: { recipeId: "zereshk-polo-morgh" },
+    dinner: { recipeId: "adasi" },
+  };
+  starterPlan.doshanbeh = {
+    lunch: { recipeId: "adas-polo" },
+    dinner: { recipeId: "kashke-bademjan" },
+  };
+  starterPlan.seshanbeh = {
+    breakfast: { recipeId: "nimroo-sabzi" },
+    lunch: { recipeId: "gheymeh" },
+    dinner: { recipeId: "soup-jo" },
+  };
+  starterPlan.chaharshanbeh = {
+    lunch: { recipeId: "lubia-polo" },
+    dinner: { recipeId: "mirza-ghasemi" },
+  };
+
+  return {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    household: { ...DEFAULT_HOUSEHOLD_SETTINGS },
+    weeklyPlan: starterPlan,
+    grocery: {
+      checkedItemIds: [],
+      manualItems: [],
+      customPricesToman: {},
+    },
+  };
+}
+
+function sanitizeHousehold(raw: unknown): HouseholdSettings {
+  if (!raw || typeof raw !== "object") {
+    return { ...DEFAULT_HOUSEHOLD_SETTINGS };
+  }
+  const obj = raw as Record<string, unknown>;
+  const membersCount =
+    typeof obj.membersCount === "number" && Number.isFinite(obj.membersCount)
+      ? Math.min(20, Math.max(1, Math.round(obj.membersCount)))
+      : DEFAULT_HOUSEHOLD_SETTINGS.membersCount;
+  const weeklyBudgetToman =
+    typeof obj.weeklyBudgetToman === "number" &&
+    Number.isFinite(obj.weeklyBudgetToman) &&
+    obj.weeklyBudgetToman >= 0
+      ? Math.round(obj.weeklyBudgetToman)
+      : DEFAULT_HOUSEHOLD_SETTINGS.weeklyBudgetToman;
+
+  const preferredSlots = Array.isArray(obj.preferredSlots)
+    ? obj.preferredSlots.filter(
+        (x): x is HouseholdSettings["preferredSlots"][number] =>
+          x === "breakfast" || x === "lunch" || x === "dinner"
+      )
+    : DEFAULT_HOUSEHOLD_SETTINGS.preferredSlots;
+
+  const cookingDays = Array.isArray(obj.cookingDays)
+    ? obj.cookingDays.filter((x): x is HouseholdSettings["cookingDays"][number] =>
+        WEEKDAY_ORDER.includes(x as HouseholdSettings["cookingDays"][number])
+      )
+    : DEFAULT_HOUSEHOLD_SETTINGS.cookingDays;
+
+  const pantryStaples = Array.isArray(obj.pantryStaples)
+    ? obj.pantryStaples.filter((x): x is string => typeof x === "string")
+    : DEFAULT_HOUSEHOLD_SETTINGS.pantryStaples;
+
+  return {
+    membersCount,
+    weeklyBudgetToman,
+    preferredSlots:
+      preferredSlots.length > 0
+        ? preferredSlots
+        : DEFAULT_HOUSEHOLD_SETTINGS.preferredSlots,
+    cookingDays:
+      cookingDays.length > 0
+        ? cookingDays
+        : DEFAULT_HOUSEHOLD_SETTINGS.cookingDays,
+    pantryStaples,
+    dietaryPreferences: Array.isArray(obj.dietaryPreferences)
+      ? obj.dietaryPreferences.filter((x): x is HouseholdSettings["dietaryPreferences"][number] => typeof x === "string")
+      : [],
+    dislikedIngredients: Array.isArray(obj.dislikedIngredients)
+      ? obj.dislikedIngredients.filter((x): x is string => typeof x === "string")
+      : [],
+    setupCompleted: Boolean(obj.setupCompleted),
+  };
+}
+
+function sanitizeWeeklyPlan(raw: unknown): WeeklyPlan {
+  const plan = cloneEmptyPlan();
+  if (!raw || typeof raw !== "object") return plan;
+  const obj = raw as Record<string, unknown>;
+
+  for (const day of WEEKDAY_ORDER) {
+    const rawDay = obj[day];
+    if (!rawDay || typeof rawDay !== "object") continue;
+    const dayObj = rawDay as Record<string, unknown>;
+    for (const slot of MEAL_SLOT_ORDER) {
+      const rawMeal = dayObj[slot];
+      if (!rawMeal || typeof rawMeal !== "object") continue;
+      const mealObj = rawMeal as Record<string, unknown>;
+      if (typeof mealObj.recipeId === "string" && mealObj.recipeId.length > 0) {
+        const servingsOverride =
+          typeof mealObj.servingsOverride === "number" &&
+          Number.isFinite(mealObj.servingsOverride)
+            ? Math.min(20, Math.max(1, Math.round(mealObj.servingsOverride)))
+            : undefined;
+        plan[day][slot] = {
+          recipeId: mealObj.recipeId,
+          ...(servingsOverride !== undefined ? { servingsOverride } : {}),
+        };
+      }
+    }
+  }
+  return plan;
+}
+
+export function sanitizePersistedState(raw: unknown): SofrehPersistedState | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const groceryRaw =
+    obj.grocery && typeof obj.grocery === "object"
+      ? (obj.grocery as Record<string, unknown>)
+      : {};
+
+  const checkedItemIds = Array.isArray(groceryRaw.checkedItemIds)
+    ? groceryRaw.checkedItemIds.filter((x): x is string => typeof x === "string")
+    : [];
+
+  const manualItems = Array.isArray(groceryRaw.manualItems)
+    ? groceryRaw.manualItems.filter(
+        (item): item is SofrehPersistedState["grocery"]["manualItems"][number] =>
+          Boolean(
+            item &&
+              typeof item === "object" &&
+              typeof (item as Record<string, unknown>).id === "string" &&
+              typeof (item as Record<string, unknown>).nameFa === "string"
+          )
+      )
+    : [];
+
+  const customPricesToman: Record<string, number> = {};
+  if (
+    groceryRaw.customPricesToman &&
+    typeof groceryRaw.customPricesToman === "object"
+  ) {
+    for (const [k, v] of Object.entries(
+      groceryRaw.customPricesToman as Record<string, unknown>
+    )) {
+      if (typeof v === "number" && Number.isFinite(v) && v >= 0) {
+        customPricesToman[k] = Math.round(v);
+      }
+    }
+  }
+
+  return {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    household: sanitizeHousehold(obj.household),
+    weeklyPlan: obj.weeklyPlan
+      ? sanitizeWeeklyPlan(obj.weeklyPlan)
+      : { ...EMPTY_WEEKLY_PLAN },
+    grocery: {
+      checkedItemIds,
+      manualItems,
+      customPricesToman,
+    },
+  };
+}
+
+export const localStorageSofrehAdapter: SofrehStorageAdapter = {
+  async loadState() {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed: unknown = JSON.parse(raw);
+      return sanitizePersistedState(parsed);
+    } catch {
+      return null;
+    }
+  },
+
+  async saveState(state: SofrehPersistedState) {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore quota errors gracefully; in-memory state stays intact.
+    }
+  },
+
+  async resetState() {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+  },
+};
