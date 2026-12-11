@@ -11,6 +11,9 @@ const INGREDIENT_ICON_MAP: Record<string, string> = {
   eggplant: "/images/ingredients/eggplant.png",
   "green-bean": "/images/ingredients/beans.png",
   carrot: "/images/ingredients/carrot.png",
+  cucumber: "/images/ingredients/cucumber.png",
+  mushroom: "/images/ingredients/mushroom.png",
+  broccoli: "/images/ingredients/broccoli.png",
   spinach: "/images/ingredients/leafy-green.png",
   "sabzi-ghormeh": "/images/ingredients/herb.png",
   "sabzi-kuku": "/images/ingredients/herb.png",
@@ -30,6 +33,7 @@ const INGREDIENT_ICON_MAP: Record<string, string> = {
   "feta-cheese": "/images/ingredients/cheese.png",
   butter: "/images/ingredients/butter.png",
   yogurt: "/images/ingredients/milk.png",
+  milk: "/images/ingredients/milk.png",
   "red-kidney-bean": "/images/ingredients/beans.png",
   "pinto-bean": "/images/ingredients/beans.png",
   "split-pea": "/images/ingredients/beans.png",
@@ -51,9 +55,29 @@ const INGREDIENT_ICON_MAP: Record<string, string> = {
   cinnamon: "/images/ingredients/salt.png",
   "salt-pepper": "/images/ingredients/salt.png",
   "cooking-oil": "/images/ingredients/oil.png",
+  "olive-oil": "/images/ingredients/oil.png",
+  "soy-sauce": "/images/ingredients/oil.png",
+  sesame: "/images/ingredients/nut.png",
   walnut: "/images/ingredients/nut.png",
   raisin: "/images/ingredients/nut.png",
   date: "/images/ingredients/nut.png",
+  apple: "/images/ingredients/apple.png",
+  banana: "/images/ingredients/banana.png",
+  honey: "/images/ingredients/honey.png",
+  // Planner illustration keys
+  soup: "/images/ingredients/soup.png",
+  salad: "/images/ingredients/salad.png",
+  "leafy-green": "/images/ingredients/leafy-green.png",
+  curry: "/images/ingredients/curry.png",
+  skewer: "/images/ingredients/skewer.png",
+  rice: "/images/ingredients/rice.png",
+  meat: "/images/ingredients/meat.png",
+  chicken: "/images/ingredients/chicken.png",
+  fish: "/images/ingredients/fish.png",
+  cheese: "/images/ingredients/cheese.png",
+  herb: "/images/ingredients/herb.png",
+  beans: "/images/ingredients/beans.png",
+  tea: "/images/ingredients/tea.png",
 };
 
 const CATEGORY_FALLBACK_ICON: Record<IngredientCategory, string> = {
@@ -68,12 +92,15 @@ const CATEGORY_FALLBACK_ICON: Record<IngredientCategory, string> = {
 
 interface IngredientIconProps {
   ingredientId?: string;
+  illustrationKey?: string;
   category?: IngredientCategory;
   alt: string;
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
+  className?: string;
 }
 
 const sizeClasses = {
+  xs: "w-6 h-6 p-0.5 rounded-md",
   sm: "w-8 h-8 p-1 rounded-lg",
   md: "w-10 h-10 p-1.5 rounded-xl",
   lg: "w-12 h-12 p-2 rounded-xl",
@@ -81,25 +108,28 @@ const sizeClasses = {
 
 export function IngredientIcon({
   ingredientId,
+  illustrationKey,
   category = "other",
   alt,
   size = "md",
+  className = "",
 }: IngredientIconProps) {
+  const key = illustrationKey || ingredientId;
   const src =
-    (ingredientId && INGREDIENT_ICON_MAP[ingredientId]) ||
+    (key && INGREDIENT_ICON_MAP[key]) ||
     CATEGORY_FALLBACK_ICON[category] ||
     "/images/ingredients/basket.png";
 
   return (
     <span
-      className={`inline-flex items-center justify-center bg-[#f3f3ef] shrink-0 select-none ${sizeClasses[size]}`}
+      className={`inline-flex items-center justify-center bg-[#f4f4f0] shrink-0 select-none ${sizeClasses[size]} ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
         alt={alt}
         className="w-full h-full object-contain"
-        loading="lazy"
+        loading="eager"
       />
     </span>
   );

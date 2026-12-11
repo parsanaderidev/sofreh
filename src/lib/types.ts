@@ -7,9 +7,56 @@ export type WeekdayId =
   | "panjshanbeh"
   | "jomeh";
 
-export type MealSlot = "breakfast" | "lunch" | "dinner";
+export type MealSlot = "breakfast" | "lunch" | "dinner" | "snack";
 
-export type DietaryTag = "vegetarian" | "high-protein" | "budget-friendly" | "quick";
+export type CuisineTag =
+  | "iranian"
+  | "mediterranean"
+  | "italian"
+  | "asian"
+  | "turkish"
+  | "indian";
+
+export type DietaryPattern =
+  | "none"
+  | "vegetarian"
+  | "vegan"
+  | "pescatarian"
+  | "low-carb"
+  | "high-protein";
+
+export type DietaryTag =
+  | "vegetarian"
+  | "vegan"
+  | "pescatarian"
+  | "low-carb"
+  | "high-protein"
+  | "budget-friendly"
+  | "quick"
+  | "light";
+
+export type AllergenId =
+  | "dairy"
+  | "egg"
+  | "gluten"
+  | "nuts"
+  | "fish"
+  | "soy"
+  | "sesame"
+  | "eggplant"
+  | "tomato";
+
+export type EquipmentId =
+  | "stove"
+  | "oven"
+  | "microwave"
+  | "air-fryer"
+  | "rice-cooker"
+  | "pressure-cooker"
+  | "blender"
+  | "grill";
+
+export type CookingDifficulty = "easy" | "moderate" | "elaborate";
 
 export type RecipeCategory =
   | "khoresht"
@@ -17,7 +64,9 @@ export type RecipeCategory =
   | "breakfast"
   | "quick"
   | "ash-soup"
-  | "vegetarian";
+  | "vegetarian"
+  | "international"
+  | "snack";
 
 export type IngredientCategory =
   | "vegetables"
@@ -51,13 +100,23 @@ export type UnitGroup =
   | "pinch";
 
 export interface HouseholdSettings {
+  adultsCount: number;
+  childrenCount: number;
+  /** Effective serving count derived from adults + children */
   membersCount: number;
   weeklyBudgetToman: number;
   preferredSlots: MealSlot[];
+  planningDays: WeekdayId[];
   cookingDays: WeekdayId[];
+  cuisinePreferences: CuisineTag[];
+  dietaryPattern: DietaryPattern;
+  allergies: AllergenId[];
+  dislikedIngredientIds: string[];
+  equipment: EquipmentId[];
+  maxCookTimeMinutes: number | null;
+  preferredDifficulty: CookingDifficulty | "any";
+  preferBatchCooking: boolean;
   pantryStaples: string[];
-  dietaryPreferences: DietaryTag[];
-  dislikedIngredients: string[];
   setupCompleted: boolean;
 }
 
@@ -74,12 +133,19 @@ export interface Recipe {
   nameFa: string;
   descriptionFa: string;
   image: string;
+  illustrationKey: string;
   category: RecipeCategory;
+  cuisine: CuisineTag;
+  mealTypes: MealSlot[];
   dietaryTags: DietaryTag[];
+  allergens: AllergenId[];
+  requiredEquipment: EquipmentId[];
+  difficulty: CookingDifficulty;
   servings: number;
   prepTimeMinutes: number;
   cookTimeMinutes: number;
   ingredients: RecipeIngredient[];
+  preparationStepsFa: string[];
 }
 
 export interface IngredientCatalogItem {
@@ -90,6 +156,7 @@ export interface IngredientCatalogItem {
   /** Illustrative approximate price in Toman per 1 defaultUnit */
   pricePerUnitToman: number;
   unitStep: number;
+  allergens?: AllergenId[];
 }
 
 export interface PlannedMeal {
@@ -174,12 +241,80 @@ export const WEEKDAY_SHORT_FA: Record<WeekdayId, string> = {
   jomeh: "ج",
 };
 
-export const MEAL_SLOT_ORDER: MealSlot[] = ["breakfast", "lunch", "dinner"];
+export const MEAL_SLOT_ORDER: MealSlot[] = [
+  "breakfast",
+  "lunch",
+  "dinner",
+  "snack",
+];
 
 export const MEAL_SLOT_LABELS_FA: Record<MealSlot, string> = {
   breakfast: "صبحانه",
   lunch: "ناهار",
   dinner: "شام",
+  snack: "میان‌وعده",
+};
+
+export const CUISINE_LABELS_FA: Record<CuisineTag, string> = {
+  iranian: "ایرانی اصیل",
+  mediterranean: "مدیترانه‌ای",
+  italian: "ایتالیایی",
+  asian: "آسیایی",
+  turkish: "ترکی",
+  indian: "هندی",
+};
+
+export const DIETARY_PATTERN_LABELS_FA: Record<
+  DietaryPattern,
+  { label: string; description: string }
+> = {
+  none: {
+    label: "بدون محدودیت خاص",
+    description: "همه انواع غذاهای متعادل خانگی",
+  },
+  vegetarian: {
+    label: "گیاهخواری",
+    description: "بدون گوشت، مرغ و ماهی (لبنیات و تخم‌مرغ مجاز)",
+  },
+  vegan: {
+    label: "وگان (کاملاً گیاهی)",
+    description: "بدون هرگونه فرآورده حیوانی از جمله لبنیات، تخم‌مرغ و عسل",
+  },
+  pescatarian: {
+    label: "پسکاتارین",
+    description: "بدون گوشت قرمز و مرغ؛ ماهی مجاز است",
+  },
+  "low-carb": {
+    label: "کم‌کربوهیدرات",
+    description: "کاهش برنج، نان و پاستا و تمرکز بر سبزیجات و پروتئین",
+  },
+  "high-protein": {
+    label: "پرپروتئین",
+    description: "تمرکز بر غذاهای سرشار از پروتئین حیوانی یا گیاهی",
+  },
+};
+
+export const ALLERGEN_LABELS_FA: Record<AllergenId, string> = {
+  dairy: "لبنیات",
+  egg: "تخم‌مرغ",
+  gluten: "گلوتن و گندم",
+  nuts: "آجیل و مغزها",
+  fish: "ماهی و غذاهای دریایی",
+  soy: "سویا",
+  sesame: "کنجد",
+  eggplant: "بادمجان",
+  tomato: "گوجه‌فرنگی",
+};
+
+export const EQUIPMENT_LABELS_FA: Record<EquipmentId, string> = {
+  stove: "اجاق گاز",
+  oven: "فر",
+  microwave: "مایکروویو",
+  "air-fryer": "هواپز",
+  "rice-cooker": "پلوپز",
+  "pressure-cooker": "زودپز",
+  blender: "مخلوط‌کن / غذاساز",
+  grill: "گریل / منقل",
 };
 
 export const RECIPE_CATEGORY_LABELS_FA: Record<RecipeCategory, string> = {
@@ -189,13 +324,19 @@ export const RECIPE_CATEGORY_LABELS_FA: Record<RecipeCategory, string> = {
   quick: "سبک و فوری",
   "ash-soup": "آش و سوپ",
   vegetarian: "گیاهی",
+  international: "ملل",
+  snack: "میان‌وعده",
 };
 
 export const DIETARY_TAG_LABELS_FA: Record<DietaryTag, string> = {
   vegetarian: "گیاهی",
+  vegan: "وگان",
+  pescatarian: "ماهی‌محور",
+  "low-carb": "کم‌کربوهیدرات",
   "high-protein": "پروتئینی",
   "budget-friendly": "اقتصادی",
   quick: "سریع",
+  light: "سبک",
 };
 
 export const INGREDIENT_CATEGORY_ORDER: IngredientCategory[] = [
@@ -218,22 +359,32 @@ export const INGREDIENT_CATEGORY_LABELS_FA: Record<IngredientCategory, string> =
   other: "سایر اقلام",
 };
 
+export function computeEffectiveMembers(
+  adultsCount: number,
+  childrenCount: number
+): number {
+  const adults = Math.max(1, Math.round(adultsCount));
+  const children = Math.max(0, Math.round(childrenCount));
+  return Math.min(20, Math.max(1, Math.round(adults + children * 0.7)));
+}
+
 export const DEFAULT_HOUSEHOLD_SETTINGS: HouseholdSettings = {
+  adultsCount: 2,
+  childrenCount: 1,
   membersCount: 3,
   weeklyBudgetToman: 3_500_000,
   preferredSlots: ["breakfast", "lunch", "dinner"],
-  cookingDays: [
-    "shanbeh",
-    "yekshanbeh",
-    "doshanbeh",
-    "seshanbeh",
-    "chaharshanbeh",
-    "panjshanbeh",
-    "jomeh",
-  ],
+  planningDays: [...WEEKDAY_ORDER],
+  cookingDays: [...WEEKDAY_ORDER],
+  cuisinePreferences: ["iranian"],
+  dietaryPattern: "none",
+  allergies: [],
+  dislikedIngredientIds: [],
+  equipment: ["stove"],
+  maxCookTimeMinutes: null,
+  preferredDifficulty: "any",
+  preferBatchCooking: false,
   pantryStaples: ["salt-pepper", "turmeric", "cooking-oil"],
-  dietaryPreferences: [],
-  dislikedIngredients: [],
   setupCompleted: false,
 };
 

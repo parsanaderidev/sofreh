@@ -2,13 +2,19 @@
 
 import React, { useMemo, useState } from "react";
 import { Check, Clock, Search } from "lucide-react";
-import { DishImage } from "@/components/ui/DishImage";
+import { IngredientIcon } from "@/components/ui/IngredientIcon";
 import { Modal } from "@/components/ui/Modal";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import { RECIPES } from "@/data/recipes";
 import { calculateRecipeCost } from "@/lib/budget";
 import { formatMinutesFa, formatToman, toPersianDigits } from "@/lib/format";
-import type { MealSlot, RecipeCategory, WeekdayId } from "@/lib/types";
+import { isRecipeAllowedForHousehold } from "@/lib/recommender";
+import type {
+  HouseholdSettings,
+  MealSlot,
+  RecipeCategory,
+  WeekdayId,
+} from "@/lib/types";
 import {
   MEAL_SLOT_LABELS_FA,
   RECIPE_CATEGORY_LABELS_FA,
@@ -21,7 +27,7 @@ interface RecipePickerModalProps {
   day: WeekdayId;
   slot: MealSlot;
   currentRecipeId?: string;
-  householdMembers: number;
+  household: HouseholdSettings;
   customPricesToman: Record<string, number>;
   onSelectRecipe: (recipeId: string) => void;
 }
@@ -34,6 +40,8 @@ const CATEGORIES: ("all" | RecipeCategory)[] = [
   "quick",
   "ash-soup",
   "vegetarian",
+  "international",
+  "snack",
 ];
 
 export function RecipePickerModal({
@@ -42,7 +50,7 @@ export function RecipePickerModal({
   day,
   slot,
   currentRecipeId,
-  householdMembers,
+  household,
   customPricesToman,
   onSelectRecipe,
 }: RecipePickerModalProps) {
@@ -52,34 +60,35 @@ export function RecipePickerModal({
   const filtered = useMemo(() => {
     const q = query.trim();
     return RECIPES.filter((r) => {
+      if (!isRecipeAllowedForHousehold(r, household, INGREDIENT_CATALOG_MAP)) {
+        return false;
+      }
       if (category !== "all" && r.category !== category) return false;
       if (!q) return true;
       return r.nameFa.includes(q) || r.descriptionFa.includes(q);
     });
-  }, [query, category]);
+  }, [query, category, household]);
 
   return (
     <Modal
       open={open}
       onClose={onClose}
       title={`انتخاب غذا برای ${MEAL_SLOT_LABELS_FA[slot]} ${WEEKDAY_LABELS_FA[day]}`}
-      subtitle={`هزینه تخمینی برای ${toPersianDigits(householdMembers)} نفر محاسبه شده است`}
+      subtitle={`هزینه تخمینی برای ${toPersianDigits(household.membersCount)} نفر (مطابق با تنظیمات شما)`}
       maxWidthClass="max-w-2xl"
     >
       <div className="space-y-4">
-        {/* Search */}
         <div className="relative">
-          <Search className="w-4 h-4 text-[#71717a] absolute right-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#84867e] absolute right-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="جستجوی نام غذا..."
-            className="w-full h-10 pr-9 pl-3 rounded-xl border border-[#e7e5e4] bg-[#faf9f6] text-sm focus:outline-none focus:ring-2 focus:ring-[#2f6f4e] focus:bg-white"
+            className="w-full h-10 pr-9 pl-3 rounded-xl border border-[#ecebe6] bg-[#fafaf8] text-sm focus:outline-none focus:ring-2 focus:ring-[#6da338] focus:bg-white"
           />
         </div>
 
-        {/* Category Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           {CATEGORIES.map((cat) => {
             const active = category === cat;
@@ -90,8 +99,8 @@ export function RecipePickerModal({
                 onClick={() => setCategory(cat)}
                 className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#18181b] text-white border-[#18181b]"
-                    : "bg-white text-[#52525b] border-[#e7e5e4] hover:bg-[#f4f2ed]"
+                    ? "bg-[#1c1d1b] text-white border-[#1c1d1b]"
+                    : "bg-white text-[#62645c] border-[#ecebe6] hover:bg-[#f3f3ef]"
                 }`}
               >
                 {cat === "all" ? "همه" : RECIPE_CATEGORY_LABELS_FA[cat]}
@@ -100,10 +109,9 @@ export function RecipePickerModal({
           })}
         </div>
 
-        {/* Recipe List */}
         {filtered.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#71717a]">
-            غذایی با این جستجو پیدا نشد.
+          <div className="py-10 text-center text-sm text-[#62645c]">
+            غذایی مطابق با محدودیت‌ها و جستجوی شما پیدا نشد.
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[52vh] overflow-y-auto pl-1">
@@ -111,7 +119,7 @@ export function RecipePickerModal({
               const isSelected = recipe.id === currentRecipeId;
               const cost = calculateRecipeCost(
                 recipe,
-                householdMembers,
+                household.membersCount,
                 INGREDIENT_CATALOG_MAP,
                 customPricesToman
               );
@@ -123,25 +131,27 @@ export function RecipePickerModal({
                     onSelectRecipe(recipe.id);
                     onClose();
                   }}
-                  className={`flex items-center gap-3 p-2.5 rounded-xl border text-right transition-colors cursor-pointer ${
+                  className={`flex items-center gap-3 p-3 rounded-xl border text-right transition-colors cursor-pointer ${
                     isSelected
-                      ? "border-[#2f6f4e] bg-[#ecf5f0]/60"
-                      : "border-[#e7e5e4] bg-white hover:bg-[#faf9f6]"
+                      ? "border-[#6da338] bg-[#f1f7eb]/60"
+                      : "border-[#ecebe6] bg-white hover:bg-[#fafaf8]"
                   }`}
                 >
-                  <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-[#f4f2ed]">
-                    <DishImage src={recipe.image} alt={recipe.nameFa} />
-                  </div>
+                  <IngredientIcon
+                    illustrationKey={recipe.illustrationKey}
+                    alt={recipe.nameFa}
+                    size="lg"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-[#18181b] truncate">
+                      <span className="text-sm font-bold text-[#1c1d1b] truncate">
                         {recipe.nameFa}
                       </span>
                       {isSelected && (
-                        <Check className="w-4 h-4 text-[#2f6f4e] shrink-0" />
+                        <Check className="w-4 h-4 text-[#6da338] shrink-0" />
                       )}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-[#71717a] mt-1">
+                    <div className="flex items-center gap-2 text-xs text-[#62645c] mt-1">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {formatMinutesFa(
@@ -149,7 +159,7 @@ export function RecipePickerModal({
                         )}
                       </span>
                     </div>
-                    <p className="text-xs font-semibold text-[#2f6f4e] mt-1">
+                    <p className="text-xs font-semibold text-[#5b8c2c] mt-1">
                       {formatToman(cost)}
                     </p>
                   </div>

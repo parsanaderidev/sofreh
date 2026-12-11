@@ -1,10 +1,17 @@
 import type {
+  AllergenId,
+  CookingDifficulty,
+  CuisineTag,
+  DietaryPattern,
+  EquipmentId,
   HouseholdSettings,
+  MealSlot,
   SofrehPersistedState,
   SofrehStorageAdapter,
   WeeklyPlan,
 } from "./types";
 import {
+  computeEffectiveMembers,
   DEFAULT_HOUSEHOLD_SETTINGS,
   EMPTY_WEEKLY_PLAN,
   MEAL_SLOT_ORDER,
@@ -73,10 +80,19 @@ function sanitizeHousehold(raw: unknown): HouseholdSettings {
     return { ...DEFAULT_HOUSEHOLD_SETTINGS };
   }
   const obj = raw as Record<string, unknown>;
+  const adultsCount =
+    typeof obj.adultsCount === "number" && Number.isFinite(obj.adultsCount)
+      ? Math.min(15, Math.max(1, Math.round(obj.adultsCount)))
+      : DEFAULT_HOUSEHOLD_SETTINGS.adultsCount;
+  const childrenCount =
+    typeof obj.childrenCount === "number" && Number.isFinite(obj.childrenCount)
+      ? Math.min(15, Math.max(0, Math.round(obj.childrenCount)))
+      : DEFAULT_HOUSEHOLD_SETTINGS.childrenCount;
   const membersCount =
     typeof obj.membersCount === "number" && Number.isFinite(obj.membersCount)
       ? Math.min(20, Math.max(1, Math.round(obj.membersCount)))
-      : DEFAULT_HOUSEHOLD_SETTINGS.membersCount;
+      : computeEffectiveMembers(adultsCount, childrenCount);
+
   const weeklyBudgetToman =
     typeof obj.weeklyBudgetToman === "number" &&
     Number.isFinite(obj.weeklyBudgetToman) &&
@@ -85,11 +101,16 @@ function sanitizeHousehold(raw: unknown): HouseholdSettings {
       : DEFAULT_HOUSEHOLD_SETTINGS.weeklyBudgetToman;
 
   const preferredSlots = Array.isArray(obj.preferredSlots)
-    ? obj.preferredSlots.filter(
-        (x): x is HouseholdSettings["preferredSlots"][number] =>
-          x === "breakfast" || x === "lunch" || x === "dinner"
+    ? obj.preferredSlots.filter((x): x is MealSlot =>
+        MEAL_SLOT_ORDER.includes(x as MealSlot)
       )
     : DEFAULT_HOUSEHOLD_SETTINGS.preferredSlots;
+
+  const planningDays = Array.isArray(obj.planningDays)
+    ? obj.planningDays.filter((x): x is HouseholdSettings["planningDays"][number] =>
+        WEEKDAY_ORDER.includes(x as HouseholdSettings["planningDays"][number])
+      )
+    : DEFAULT_HOUSEHOLD_SETTINGS.planningDays;
 
   const cookingDays = Array.isArray(obj.cookingDays)
     ? obj.cookingDays.filter((x): x is HouseholdSettings["cookingDays"][number] =>
@@ -97,28 +118,72 @@ function sanitizeHousehold(raw: unknown): HouseholdSettings {
       )
     : DEFAULT_HOUSEHOLD_SETTINGS.cookingDays;
 
+  const cuisinePreferences = Array.isArray(obj.cuisinePreferences)
+    ? obj.cuisinePreferences.filter((x): x is CuisineTag => typeof x === "string")
+    : DEFAULT_HOUSEHOLD_SETTINGS.cuisinePreferences;
+
+  const dietaryPattern: DietaryPattern =
+    typeof obj.dietaryPattern === "string"
+      ? (obj.dietaryPattern as DietaryPattern)
+      : DEFAULT_HOUSEHOLD_SETTINGS.dietaryPattern;
+
+  const allergies = Array.isArray(obj.allergies)
+    ? obj.allergies.filter((x): x is AllergenId => typeof x === "string")
+    : [];
+
+  const dislikedIngredientIds = Array.isArray(obj.dislikedIngredientIds)
+    ? obj.dislikedIngredientIds.filter((x): x is string => typeof x === "string")
+    : [];
+
+  const equipment = Array.isArray(obj.equipment)
+    ? obj.equipment.filter((x): x is EquipmentId => typeof x === "string")
+    : DEFAULT_HOUSEHOLD_SETTINGS.equipment;
+
+  const maxCookTimeMinutes =
+    typeof obj.maxCookTimeMinutes === "number" &&
+    Number.isFinite(obj.maxCookTimeMinutes) &&
+    obj.maxCookTimeMinutes > 0
+      ? Math.round(obj.maxCookTimeMinutes)
+      : null;
+
+  const preferredDifficulty: CookingDifficulty | "any" =
+    obj.preferredDifficulty === "easy" ||
+    obj.preferredDifficulty === "moderate" ||
+    obj.preferredDifficulty === "elaborate"
+      ? obj.preferredDifficulty
+      : "any";
+
   const pantryStaples = Array.isArray(obj.pantryStaples)
     ? obj.pantryStaples.filter((x): x is string => typeof x === "string")
     : DEFAULT_HOUSEHOLD_SETTINGS.pantryStaples;
 
   return {
+    adultsCount,
+    childrenCount,
     membersCount,
     weeklyBudgetToman,
     preferredSlots:
       preferredSlots.length > 0
         ? preferredSlots
         : DEFAULT_HOUSEHOLD_SETTINGS.preferredSlots,
+    planningDays:
+      planningDays.length > 0
+        ? planningDays
+        : DEFAULT_HOUSEHOLD_SETTINGS.planningDays,
     cookingDays:
       cookingDays.length > 0
         ? cookingDays
         : DEFAULT_HOUSEHOLD_SETTINGS.cookingDays,
+    cuisinePreferences,
+    dietaryPattern,
+    allergies,
+    dislikedIngredientIds,
+    equipment:
+      equipment.length > 0 ? equipment : DEFAULT_HOUSEHOLD_SETTINGS.equipment,
+    maxCookTimeMinutes,
+    preferredDifficulty,
+    preferBatchCooking: Boolean(obj.preferBatchCooking),
     pantryStaples,
-    dietaryPreferences: Array.isArray(obj.dietaryPreferences)
-      ? obj.dietaryPreferences.filter((x): x is HouseholdSettings["dietaryPreferences"][number] => typeof x === "string")
-      : [],
-    dislikedIngredients: Array.isArray(obj.dislikedIngredients)
-      ? obj.dislikedIngredients.filter((x): x is string => typeof x === "string")
-      : [],
     setupCompleted: Boolean(obj.setupCompleted),
   };
 }

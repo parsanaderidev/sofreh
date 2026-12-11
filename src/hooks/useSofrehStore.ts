@@ -5,7 +5,10 @@ import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import { RECIPE_MAP, RECIPES } from "@/data/recipes";
 import { calculateWeeklySummary } from "@/lib/budget";
 import { aggregateWeeklyGroceries } from "@/lib/grocery";
-import { buildSuggestedWeeklyPlan } from "@/lib/planner";
+import {
+  recommendWeeklyPlan,
+  type RecommendationDiagnostics,
+} from "@/lib/recommender";
 import {
   createStarterState,
   localStorageSofrehAdapter,
@@ -24,6 +27,8 @@ export function useSofrehStore() {
     createStarterState()
   );
   const [hydrated, setHydrated] = useState(false);
+  const [lastDiagnostics, setLastDiagnostics] =
+    useState<RecommendationDiagnostics | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -231,21 +236,38 @@ export function useSofrehStore() {
       weeklyBudgetToman: Math.max(0, Math.round(settings.weeklyBudgetToman)),
       setupCompleted: true,
     };
-    const suggestedPlan = buildSuggestedWeeklyPlan(
+    const result = recommendWeeklyPlan(
       cleanHousehold,
       RECIPES,
       INGREDIENT_CATALOG_MAP
     );
+    setLastDiagnostics(result.diagnostics);
     setState((prev) => ({
       ...prev,
       household: cleanHousehold,
-      weeklyPlan: suggestedPlan,
+      weeklyPlan: result.plan,
     }));
+  }, []);
+
+  const regeneratePlan = useCallback(() => {
+    setState((prev) => {
+      const result = recommendWeeklyPlan(
+        prev.household,
+        RECIPES,
+        INGREDIENT_CATALOG_MAP
+      );
+      setLastDiagnostics(result.diagnostics);
+      return {
+        ...prev,
+        weeklyPlan: result.plan,
+      };
+    });
   }, []);
 
   return {
     state,
     hydrated,
+    lastDiagnostics,
     aggregatedGroceries,
     budgetSummary,
     updateHousehold,
@@ -259,5 +281,6 @@ export function useSofrehStore() {
     updateIngredientPrice,
     resetToStarter,
     completeOnboarding,
+    regeneratePlan,
   };
 }

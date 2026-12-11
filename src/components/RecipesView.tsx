@@ -25,6 +25,8 @@ const CATEGORIES: ("all" | RecipeCategory)[] = [
   "quick",
   "ash-soup",
   "vegetarian",
+  "international",
+  "snack",
 ];
 
 export function RecipesView({
@@ -50,11 +52,10 @@ export function RecipesView({
   }, [query, category]);
 
   const hasDislikedIngredient = (recipe: Recipe): boolean => {
-    if (household.dislikedIngredients.length === 0) return false;
-    return recipe.ingredients.some((ing) => {
-      const name = INGREDIENT_CATALOG_MAP.get(ing.ingredientId)?.nameFa ?? "";
-      return household.dislikedIngredients.some((d) => name.includes(d));
-    });
+    if (household.dislikedIngredientIds.length === 0) return false;
+    return recipe.ingredients.some((ing) =>
+      household.dislikedIngredientIds.includes(ing.ingredientId)
+    );
   };
 
   return (

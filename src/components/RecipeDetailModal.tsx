@@ -86,8 +86,8 @@ function RecipeDetailContent({
 
   return (
     <div className="space-y-5">
-        {/* Hero Image */}
-        <div className="aspect-[16/9] w-full rounded-xl overflow-hidden bg-[#f4f2ed] border border-[#e7e5e4]">
+        {/* Compact Dish Photo */}
+        <div className="h-44 sm:h-52 w-full rounded-xl overflow-hidden bg-[#f3f3ef] border border-[#ecebe6]">
           <DishImage src={recipe.image} alt={recipe.nameFa} />
         </div>
 
@@ -176,6 +176,23 @@ function RecipeDetailContent({
             })}
           </ul>
         </div>
+
+        {/* Preparation Steps */}
+        {recipe.preparationStepsFa.length > 0 && (
+          <div className="border border-[#ecebe6] rounded-xl p-4 bg-white">
+            <h3 className="text-sm font-bold text-[#1c1d1b] mb-3">طرز تهیه</h3>
+            <ol className="space-y-2.5 text-xs sm:text-sm text-[#62645c] leading-relaxed">
+              {recipe.preparationStepsFa.map((stepText, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <span className="w-5 h-5 rounded-full bg-[#f1f7eb] text-[#456b20] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    {toPersianDigits(i + 1)}
+                  </span>
+                  <span>{stepText}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
 
         {/* Add to Weekly Plan */}
         <div className="border border-[#e7e5e4] rounded-xl p-4 bg-white">

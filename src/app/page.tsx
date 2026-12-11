@@ -17,6 +17,7 @@ function SofrehAppContent() {
   const {
     state,
     hydrated,
+    lastDiagnostics,
     aggregatedGroceries,
     budgetSummary,
     updateHousehold,
@@ -30,6 +31,7 @@ function SofrehAppContent() {
     updateIngredientPrice,
     resetToStarter,
     completeOnboarding,
+    regeneratePlan,
   } = useSofrehStore();
 
   const { showToast } = useToast();
@@ -70,6 +72,7 @@ function SofrehAppContent() {
           weeklyPlan={state.weeklyPlan}
           household={state.household}
           customPricesToman={state.grocery.customPricesToman}
+          diagnostics={lastDiagnostics}
           onAssignMeal={(day, slot, recipeId) => {
             assignMeal(day, slot, recipeId);
             showToast("غذا در برنامه هفته ثبت شد");
@@ -82,6 +85,10 @@ function SofrehAppContent() {
           onClearWeek={() => {
             clearWeekPlan();
             showToast("برنامه هفته پاک شد", "info");
+          }}
+          onRegeneratePlan={() => {
+            regeneratePlan();
+            showToast("برنامه هفته بر اساس تنظیمات شما چیده شد");
           }}
           onOpenRecipeDetail={(recipe) => setDetailRecipe(recipe)}
           onGoToRecipes={() => setActiveTab("recipes")}
@@ -125,6 +132,10 @@ function SofrehAppContent() {
         onSave={(patch) => {
           updateHousehold(patch);
           showToast("تنظیمات خانواده ذخیره شد");
+        }}
+        onRegeneratePlan={() => {
+          regeneratePlan();
+          showToast("برنامه هفته با تنظیمات جدید بازسازی شد");
         }}
         onResetStarter={() => {
           resetToStarter();

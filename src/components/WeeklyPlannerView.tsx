@@ -2,21 +2,24 @@
 
 import React, { useState } from "react";
 import {
+  AlertCircle,
   ArrowLeftRight,
   Clock,
   Minus,
   Plus,
+  Sparkles,
   Trash2,
   UtensilsCrossed,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { DishImage } from "@/components/ui/DishImage";
+import { IngredientIcon } from "@/components/ui/IngredientIcon";
 import { RecipePickerModal } from "@/components/RecipePickerModal";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import { RECIPE_MAP } from "@/data/recipes";
 import { calculatePlannedMealCost } from "@/lib/budget";
 import { formatMinutesFa, formatToman, toPersianDigits } from "@/lib/format";
+import type { RecommendationDiagnostics } from "@/lib/recommender";
 import type {
   HouseholdSettings,
   MealSlot,
@@ -36,10 +39,12 @@ interface WeeklyPlannerViewProps {
   weeklyPlan: WeeklyPlan;
   household: HouseholdSettings;
   customPricesToman: Record<string, number>;
+  diagnostics: RecommendationDiagnostics | null;
   onAssignMeal: (day: WeekdayId, slot: MealSlot, recipeId: string) => void;
   onUpdateServings: (day: WeekdayId, slot: MealSlot, servings: number) => void;
   onRemoveMeal: (day: WeekdayId, slot: MealSlot) => void;
   onClearWeek: () => void;
+  onRegeneratePlan: () => void;
   onOpenRecipeDetail: (recipe: Recipe) => void;
   onGoToRecipes: () => void;
 }
@@ -48,10 +53,12 @@ export function WeeklyPlannerView({
   weeklyPlan,
   household,
   customPricesToman,
+  diagnostics,
   onAssignMeal,
   onUpdateServings,
   onRemoveMeal,
   onClearWeek,
+  onRegeneratePlan,
   onOpenRecipeDetail,
   onGoToRecipes,
 }: WeeklyPlannerViewProps) {
@@ -63,6 +70,12 @@ export function WeeklyPlannerView({
   const [confirmClear, setConfirmClear] = useState(false);
 
   const selectedDayPlan = weeklyPlan[selectedDay] ?? {};
+  const visibleSlots = MEAL_SLOT_ORDER.filter(
+    (slot) =>
+      household.preferredSlots.includes(slot) ||
+      Boolean(selectedDayPlan[slot]?.recipeId)
+  );
+
   const totalPlannedInWeek = WEEKDAY_ORDER.reduce((acc, day) => {
     const d = weeklyPlan[day];
     if (!d) return acc;
@@ -74,43 +87,75 @@ export function WeeklyPlannerView({
 
   return (
     <div className="space-y-5">
-      {/* Compact 7-Day NeatEat-style Visual Matrix */}
-      <Card padding="md">
-        <div className="flex items-center justify-between gap-3 mb-3.5">
-          <h1 className="text-base font-bold text-[#1c1d1b]">برنامه هفته</h1>
-          {totalPlannedInWeek > 0 && (
-            <div className="flex items-center gap-2">
-              {confirmClear ? (
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    onClick={() => {
-                      onClearWeek();
-                      setConfirmClear(false);
-                    }}
-                  >
-                    بله، پاک کن
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setConfirmClear(false)}
-                  >
-                    خیر
-                  </Button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmClear(true)}
-                  className="text-xs text-[#84867e] hover:text-[#1c1d1b] transition-colors cursor-pointer"
-                >
-                  پاک‌کردن همه
-                </button>
-              )}
+      {/* Diagnostics Banner (only when constraints or budget need explanation) */}
+      {diagnostics &&
+        (diagnostics.warningsFa.length > 0 ||
+          diagnostics.substitutionsFa.length > 0) && (
+          <div className="rounded-2xl border border-[#fde68a] bg-[#fef6e7] px-4 py-3 text-xs sm:text-sm text-[#92400e] flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#b45309]" />
+            <div className="space-y-1">
+              {diagnostics.warningsFa.map((w, i) => (
+                <p key={i} className="font-medium">
+                  {w}
+                </p>
+              ))}
+              {diagnostics.substitutionsFa.map((s, i) => (
+                <p key={i} className="text-xs opacity-90">
+                  {s}
+                </p>
+              ))}
             </div>
-          )}
+          </div>
+        )}
+
+      {/* Compact 7-Day Illustration Matrix */}
+      <Card padding="md">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+          <h1 className="text-base font-bold text-[#1c1d1b]">برنامه هفته</h1>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onRegeneratePlan}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5b8c2c] hover:text-[#456b20] transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>چیدمان پیشنهادی جدید</span>
+            </button>
+
+            {totalPlannedInWeek > 0 && (
+              <>
+                {confirmClear ? (
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => {
+                        onClearWeek();
+                        setConfirmClear(false);
+                      }}
+                    >
+                      بله، پاک کن
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setConfirmClear(false)}
+                    >
+                      خیر
+                    </Button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(true)}
+                    className="text-xs text-[#84867e] hover:text-[#1c1d1b] transition-colors cursor-pointer"
+                  >
+                    پاک‌کردن همه
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
@@ -152,7 +197,7 @@ export function WeeklyPlannerView({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  {MEAL_SLOT_ORDER.map((slot) => {
+                  {household.preferredSlots.map((slot) => {
                     const planned = dayPlan[slot];
                     const recipe = planned
                       ? RECIPE_MAP.get(planned.recipeId)
@@ -166,15 +211,22 @@ export function WeeklyPlannerView({
                           setSelectedDay(day);
                           setPickerTarget({ day, slot });
                         }}
-                        title={`${WEEKDAY_LABELS_FA[day]} · ${MEAL_SLOT_LABELS_FA[slot]}`}
-                        className={`w-full h-10 sm:h-12 rounded-lg overflow-hidden flex items-center justify-center transition-colors cursor-pointer ${
+                        title={`${WEEKDAY_LABELS_FA[day]} · ${MEAL_SLOT_LABELS_FA[slot]}${
+                          recipe ? `: ${recipe.nameFa}` : ""
+                        }`}
+                        className={`w-full h-10 sm:h-11 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                           recipe
-                            ? "border border-[#ecebe6] bg-white"
+                            ? "bg-white border border-[#ecebe6] hover:border-[#6da338]"
                             : "bg-[#f3f3ef]/80 hover:bg-[#ecebe6] text-[#84867e] hover:text-[#1c1d1b]"
                         }`}
                       >
                         {recipe ? (
-                          <DishImage src={recipe.image} alt={recipe.nameFa} eager />
+                          <IngredientIcon
+                            illustrationKey={recipe.illustrationKey}
+                            alt={recipe.nameFa}
+                            size="sm"
+                            className="bg-transparent"
+                          />
                         ) : (
                           <Plus className="w-3.5 h-3.5" />
                         )}
@@ -188,7 +240,7 @@ export function WeeklyPlannerView({
         </div>
       </Card>
 
-      {/* Selected Day Meal List (NeatEat-style vertical list) */}
+      {/* Selected Day Meal List */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-sm sm:text-base font-bold text-[#1c1d1b]">
@@ -200,7 +252,7 @@ export function WeeklyPlannerView({
         </div>
 
         <div className="space-y-2.5">
-          {MEAL_SLOT_ORDER.map((slot) => {
+          {visibleSlots.map((slot) => {
             const planned = selectedDayPlan[slot];
             const recipe = planned
               ? RECIPE_MAP.get(planned.recipeId)
@@ -249,9 +301,13 @@ export function WeeklyPlannerView({
                   <button
                     type="button"
                     onClick={() => onOpenRecipeDetail(recipe)}
-                    className="w-16 h-16 sm:w-18 sm:h-18 rounded-xl overflow-hidden shrink-0 bg-[#f3f3ef] cursor-pointer"
+                    className="shrink-0 cursor-pointer"
                   >
-                    <DishImage src={recipe.image} alt={recipe.nameFa} />
+                    <IngredientIcon
+                      illustrationKey={recipe.illustrationKey}
+                      alt={recipe.nameFa}
+                      size="lg"
+                    />
                   </button>
 
                   <div className="min-w-0">
@@ -265,7 +321,7 @@ export function WeeklyPlannerView({
                     >
                       {recipe.nameFa}
                     </button>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#62645c] mt-1">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#62645c] mt-0.5">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="w-3 h-3 text-[#84867e]" />
                         {formatMinutesFa(
@@ -362,7 +418,7 @@ export function WeeklyPlannerView({
           currentRecipeId={
             weeklyPlan[pickerTarget.day]?.[pickerTarget.slot]?.recipeId
           }
-          householdMembers={household.membersCount}
+          household={household}
           customPricesToman={customPricesToman}
           onSelectRecipe={(recipeId) =>
             onAssignMeal(pickerTarget.day, pickerTarget.slot, recipeId)
