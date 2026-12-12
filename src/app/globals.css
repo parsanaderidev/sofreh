@@ -1,26 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --surface-linen: #faf7f2;
-  --surface-clay-paper: #f3ede3;
-  --surface-porcelain: #fffdf9;
-  --border-weave: #e4ddd0;
-  --border-strong: #d3c9b8;
-  --ink-walnut: #1f1b18;
-  --ink-stone: #5c534a;
-  --ink-ash: #8c8276;
-  --accent-tarragon: #3e6347;
-  --accent-tarragon-hover: #315039;
-  --tint-herb: #e8f0e8;
-  --accent-saffron: #b86b35;
-  --tint-saffron: #f7ece2;
+  --surface-cream: #fbf8f3;
+  --surface-sand: #f3ede2;
+  --surface-card: #ffffff;
+  --border-warm: #e5ddd0;
+  --border-strong: #d4c9b6;
+  --ink-charcoal: #1d1b19;
+  --ink-muted: #635b52;
+  --ink-subtle: #91877c;
+  --brand-turquoise: #146c70;
+  --brand-turquoise-hover: #0f5558;
+  --brand-turquoise-tint: #e6f2f2;
+  --accent-terracotta: #b85a3a;
+  --accent-terracotta-tint: #f8eae4;
+  --accent-herb: #4f7356;
+  --accent-herb-tint: #eaf1eb;
   --semantic-sumac: #9e3b33;
   --tint-sumac: #fbeceb;
 }
 
 @theme inline {
-  --color-background: var(--surface-linen);
-  --color-foreground: var(--ink-walnut);
+  --color-background: var(--surface-cream);
+  --color-foreground: var(--ink-charcoal);
   --font-sans: var(--font-peyda);
 }
 
@@ -39,8 +41,8 @@ textarea {
 }
 
 body {
-  background-color: var(--surface-linen);
-  color: var(--ink-walnut);
+  background-color: var(--surface-cream);
+  color: var(--ink-charcoal);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: "tnum" on, "lnum" on;
@@ -54,7 +56,7 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d3c9b8;
+  background: #d4c9b6;
   border-radius: 9999px;
 }
 

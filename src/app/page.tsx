@@ -60,6 +60,7 @@ function SofrehAppContent() {
       onOpenSettings={() => setSettingsOpen(true)}
       membersCount={state.household.membersCount}
       groceryCount={aggregatedGroceries.length}
+      budgetSummary={budgetSummary}
     >
       {activeTab === "planner" && (
         <WeeklyPlannerView

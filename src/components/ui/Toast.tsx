@@ -57,12 +57,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#1c1d1b] text-white text-xs sm:text-sm font-medium border border-white/10"
+            className="pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#1d1b19] text-white text-xs sm:text-sm font-medium border border-white/10"
           >
             {toast.tone === "success" ? (
-              <CheckCircle2 className="w-4 h-4 text-[#a3d977] shrink-0" />
+              <CheckCircle2 strokeWidth={1.75} className="w-4 h-4 text-[#5eead4] shrink-0" />
             ) : (
-              <Info className="w-4 h-4 text-[#d4d4d8] shrink-0" />
+              <Info strokeWidth={1.75} className="w-4 h-4 text-[#d4d4d8] shrink-0" />
             )}
             <span>{toast.message}</span>
             {toast.action && (
@@ -72,7 +72,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   toast.action?.onClick();
                   dismiss(toast.id);
                 }}
-                className="ms-1 px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-[#a3d977] text-xs font-semibold transition-colors cursor-pointer"
+                className="ms-1 px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-[#5eead4] text-xs font-semibold transition-colors cursor-pointer"
               >
                 {toast.action.label}
               </button>

@@ -110,21 +110,21 @@ export function WeeklyPlannerView({
   return (
     <div className="space-y-6">
       {/* Editorial Header + Native Budget Ledger */}
-      <header className="space-y-3 pb-4 border-b border-[#e4ddd0]">
+      <header className="space-y-3 pb-4 border-b border-[#e5ddd0]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#1f1b18]">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#1d1b19]">
               سفرهٔ این هفته
             </h1>
-            <p className="text-xs sm:text-sm text-[#5c534a] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#635b52] mt-0.5">
               چیده‌شده برای سفرهٔ {toPersianDigits(household.membersCount)} نفره
             </p>
           </div>
 
           <div className="flex items-center gap-2.5">
             {confirmRegen ? (
-              <div className="flex items-center gap-1.5 bg-[#fffdf9] border border-[#e4ddd0] rounded-xl px-2.5 py-1">
-                <span className="text-xs text-[#5c534a]">جایگزین شود؟</span>
+              <div className="flex items-center gap-1.5 bg-[#ffffff] border border-[#e5ddd0] rounded-xl px-2.5 py-1">
+                <span className="text-xs text-[#635b52]">جایگزین شود؟</span>
                 <Button
                   variant="primary"
                   size="sm"
@@ -157,7 +157,7 @@ export function WeeklyPlannerView({
                   }
                 }}
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#3e6347]" />
+                <Sparkles className="w-3.5 h-3.5 text-[#146c70]" />
                 <span>چیدمان هوشمند</span>
               </Button>
             )}
@@ -188,7 +188,7 @@ export function WeeklyPlannerView({
                   <button
                     type="button"
                     onClick={() => setConfirmClear(true)}
-                    className="text-xs text-[#8c8276] hover:text-[#9e3b33] px-2 py-1 rounded-lg transition-colors cursor-pointer"
+                    className="text-xs text-[#91877c] hover:text-[#9e3b33] px-2 py-1 rounded-lg transition-colors cursor-pointer"
                   >
                     پاک‌کردن هفته
                   </button>
@@ -201,12 +201,12 @@ export function WeeklyPlannerView({
         {/* Integrated Single-Line Budget Ledger */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
-            <span className="text-[#5c534a]">
+            <span className="text-[#635b52]">
               برآورد خرید:{" "}
-              <strong className="text-[#1f1b18] font-bold">
+              <strong className="text-[#1d1b19] font-bold">
                 {formatToman(budgetSummary.estimatedCostToman)}
               </strong>{" "}
-              <span className="text-[#8c8276]">
+              <span className="text-[#91877c]">
                 از {formatToman(budgetSummary.weeklyBudgetToman)}
               </span>
             </span>
@@ -215,7 +215,7 @@ export function WeeklyPlannerView({
               type="button"
               onClick={onOpenSettings}
               aria-label="ویرایش بودجه هفتگی"
-              className="inline-flex items-center gap-1 text-xs text-[#3e6347] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs text-[#146c70] hover:underline cursor-pointer"
             >
               <Pencil className="w-3 h-3" />
               <span>ویرایش بودجه</span>
@@ -224,8 +224,8 @@ export function WeeklyPlannerView({
             <span
               className={`text-xs font-semibold ${
                 budgetSummary.isOverBudget
-                  ? "text-[#b86b35]"
-                  : "text-[#3e6347]"
+                  ? "text-[#b85a3a]"
+                  : "text-[#146c70]"
               }`}
             >
               {budgetSummary.isOverBudget
@@ -235,15 +235,15 @@ export function WeeklyPlannerView({
           </div>
 
           <div className="flex items-center gap-2.5 sm:w-52 shrink-0">
-            <div className="flex-1 h-1.5 rounded-full bg-[#e4ddd0] overflow-hidden">
+            <div className="flex-1 h-1.5 rounded-full bg-[#e5ddd0] overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
-                  budgetSummary.isOverBudget ? "bg-[#b86b35]" : "bg-[#3e6347]"
+                  budgetSummary.isOverBudget ? "bg-[#b85a3a]" : "bg-[#146c70]"
                 }`}
                 style={{ width: `${clampedPercent}%` }}
               />
             </div>
-            <span className="text-xs text-[#5c534a] whitespace-nowrap">
+            <span className="text-xs text-[#635b52] whitespace-nowrap">
               {toPersianDigits(budgetSummary.utilizationPercent)}٪
             </span>
           </div>
@@ -252,9 +252,9 @@ export function WeeklyPlannerView({
 
       {/* Actionable Diagnostics Banner */}
       {showDiagnostics && (
-        <div className="rounded-xl border border-[#ebd2bd] bg-[#f7ece2] px-4 py-3 text-xs sm:text-sm text-[#7c451e] flex items-start justify-between gap-3">
+        <div className="rounded-xl border border-[#ebd0c5] bg-[#f8eae4] px-4 py-3 text-xs sm:text-sm text-[#8f4228] flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#b86b35]" />
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#b85a3a]" />
             <div className="space-y-1">
               {diagnostics.warningsFa.map((w, i) => (
                 <p key={i} className="font-medium">
@@ -269,7 +269,7 @@ export function WeeklyPlannerView({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="text-xs font-semibold text-[#b86b35] underline mt-1 inline-block cursor-pointer"
+                className="text-xs font-semibold text-[#b85a3a] underline mt-1 inline-block cursor-pointer"
               >
                 تنظیم مجدد بودجه یا محدودیت‌ها
               </button>
@@ -279,7 +279,7 @@ export function WeeklyPlannerView({
             type="button"
             onClick={() => setDiagnosticsDismissed(true)}
             aria-label="بستن پیام"
-            className="p-1 rounded-lg text-[#b86b35] hover:bg-[#ebd2bd]/40 cursor-pointer"
+            className="p-1 rounded-lg text-[#b85a3a] hover:bg-[#ebd0c5]/40 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -288,14 +288,14 @@ export function WeeklyPlannerView({
 
       {totalPlannedInWeek === 0 ? (
         /* Single Warm Empty State */
-        <div className="bg-[#fffdf9] border border-[#e4ddd0] rounded-xl p-8 sm:p-12 text-center">
-          <div className="w-16 h-16 rounded-xl bg-[#f3ede3] mx-auto mb-4 flex items-center justify-center">
-            <UtensilsCrossed className="w-7 h-7 text-[#3e6347]" />
+        <div className="bg-[#ffffff] border border-[#e5ddd0] rounded-xl p-8 sm:p-12 text-center">
+          <div className="w-16 h-16 rounded-xl bg-[#f3ede2] mx-auto mb-4 flex items-center justify-center">
+            <UtensilsCrossed className="w-7 h-7 text-[#146c70]" />
           </div>
-          <h2 className="text-base sm:text-lg font-bold text-[#1f1b18]">
+          <h2 className="text-base sm:text-lg font-bold text-[#1d1b19]">
             سفرهٔ این هفته هنوز چیده نشده است
           </h2>
-          <p className="text-xs sm:text-sm text-[#5c534a] mt-1.5 mb-6 max-w-md mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#635b52] mt-1.5 mb-6 max-w-md mx-auto leading-relaxed">
             می‌توانید با یک کلیک برنامه هفته را متناسب با بودجه و ذائقه خانواده‌تان بچینید، یا غذاها را خودتان انتخاب کنید.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -333,8 +333,8 @@ export function WeeklyPlannerView({
                   aria-pressed={isSelected}
                   className={`min-w-[82px] px-3 py-2 rounded-xl border text-center shrink-0 transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-[#3e6347] border-[#3e6347] text-[#fffdf9]"
-                      : "bg-[#fffdf9] border-[#e4ddd0] text-[#5c534a] hover:bg-[#f3ede3]"
+                      ? "bg-[#146c70] border-[#146c70] text-[#ffffff]"
+                      : "bg-[#ffffff] border-[#e5ddd0] text-[#635b52] hover:bg-[#f3ede2]"
                   }`}
                 >
                   <span className="text-xs font-semibold block">
@@ -342,7 +342,7 @@ export function WeeklyPlannerView({
                   </span>
                   <span
                     className={`text-[10px] mt-0.5 block ${
-                      isSelected ? "text-[#e8f0e8]" : "text-[#8c8276]"
+                      isSelected ? "text-[#e6f2f2]" : "text-[#91877c]"
                     }`}
                   >
                     {toPersianDigits(count)} وعده
@@ -357,24 +357,24 @@ export function WeeklyPlannerView({
             {/* Primary Column: Active Day's Sofreh (Single Cohesive Sheet with Hairlines) */}
             <section
               aria-label={`برنامه ${WEEKDAY_LABELS_FA[selectedDay]}`}
-              className="lg:col-span-8 bg-[#fffdf9] border border-[#e4ddd0] rounded-xl overflow-hidden"
+              className="lg:col-span-8 bg-[#ffffff] border border-[#e5ddd0] rounded-xl overflow-hidden"
             >
-              <div className="px-5 py-4 bg-[#f3ede3]/55 border-b border-[#e4ddd0] flex items-center justify-between">
+              <div className="px-5 py-4 bg-[#f3ede2]/55 border-b border-[#e5ddd0] flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <h2 className="text-base sm:text-lg font-bold text-[#1f1b18]">
+                  <h2 className="text-base sm:text-lg font-bold text-[#1d1b19]">
                     {WEEKDAY_LABELS_FA[selectedDay]}
                   </h2>
                   {household.cookingDays.includes(selectedDay) ? (
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#e8f0e8] text-[#315039]">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#eaf1eb] text-[#4f7356]">
                       روز پخت
                     </span>
                   ) : (
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#f7ece2] text-[#b86b35]">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#f8eae4] text-[#b85a3a]">
                       غذای سبک یا آماده
                     </span>
                   )}
                 </div>
-                <span className="text-xs text-[#5c534a]">
+                <span className="text-xs text-[#635b52]">
                   {toPersianDigits(
                     visibleSlots.filter((s) => Boolean(selectedDayPlan[s]))
                       .length
@@ -383,7 +383,7 @@ export function WeeklyPlannerView({
                 </span>
               </div>
 
-              <div className="divide-y divide-[#e4ddd0]">
+              <div className="divide-y divide-[#e5ddd0]">
                 {visibleSlots.map((slot) => {
                   const planned = selectedDayPlan[slot];
                   const recipe = planned
@@ -398,17 +398,17 @@ export function WeeklyPlannerView({
                         onClick={() =>
                           setPickerTarget({ day: selectedDay, slot })
                         }
-                        className="w-full flex items-center justify-between px-5 py-4 hover:bg-[#faf7f2] text-right transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-between px-5 py-4 hover:bg-[#fbf8f3] text-right transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-3.5">
-                          <span className="w-12 h-12 rounded-xl bg-[#f3ede3] flex items-center justify-center text-[#5c534a]">
+                          <span className="w-12 h-12 rounded-xl bg-[#f3ede2] flex items-center justify-center text-[#635b52]">
                             <Plus className="w-4 h-4" />
                           </span>
                           <div>
-                            <span className="text-xs font-semibold text-[#3e6347] block">
+                            <span className="text-xs font-semibold text-[#146c70] block">
                               {MEAL_SLOT_LABELS_FA[slot]}
                             </span>
-                            <span className="text-xs text-[#8c8276]">
+                            <span className="text-xs text-[#91877c]">
                               افزودن غذا به این وعده
                             </span>
                           </div>
@@ -430,7 +430,7 @@ export function WeeklyPlannerView({
                   return (
                     <div
                       key={slot}
-                      className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 hover:bg-[#faf7f2]/60 transition-colors"
+                      className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 hover:bg-[#fbf8f3]/60 transition-colors"
                     >
                       <div className="flex items-center gap-4 min-w-0">
                         <button
@@ -447,31 +447,31 @@ export function WeeklyPlannerView({
                         </button>
 
                         <div className="min-w-0">
-                          <span className="text-[11px] font-semibold text-[#3e6347]">
+                          <span className="text-[11px] font-semibold text-[#146c70]">
                             {MEAL_SLOT_LABELS_FA[slot]}
                           </span>
                           <button
                             type="button"
                             onClick={() => onOpenRecipeDetail(recipe)}
-                            className="block text-right text-sm sm:text-base font-bold text-[#1f1b18] hover:text-[#3e6347] transition-colors truncate cursor-pointer"
+                            className="block text-right text-sm sm:text-base font-bold text-[#1d1b19] hover:text-[#146c70] transition-colors truncate cursor-pointer"
                           >
                             {recipe.nameFa}
                           </button>
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5c534a] mt-1">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#635b52] mt-1">
                             <span className="inline-flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-[#8c8276]" />
+                              <Clock className="w-3 h-3 text-[#91877c]" />
                               {formatMinutesFa(
                                 recipe.prepTimeMinutes + recipe.cookTimeMinutes
                               )}
                             </span>
-                            <span className="font-semibold text-[#1f1b18]">
+                            <span className="font-semibold text-[#1d1b19]">
                               {formatToman(mealCost)}
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#e4ddd0] shrink-0">
+                      <div className="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#e5ddd0] shrink-0">
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
@@ -483,11 +483,11 @@ export function WeeklyPlannerView({
                               )
                             }
                             aria-label="کاهش نفرات وعده"
-                            className="w-7 h-7 rounded-lg border border-[#e4ddd0] bg-[#faf7f2] flex items-center justify-center hover:bg-[#f3ede3] cursor-pointer"
+                            className="w-7 h-7 rounded-lg border border-[#e5ddd0] bg-[#fbf8f3] flex items-center justify-center hover:bg-[#f3ede2] cursor-pointer"
                           >
                             <Minus className="w-3 h-3" />
                           </button>
-                          <span className="text-xs font-medium px-1.5 text-[#5c534a]">
+                          <span className="text-xs font-medium px-1.5 text-[#635b52]">
                             {toPersianDigits(servings)} نفر
                           </span>
                           <button
@@ -500,7 +500,7 @@ export function WeeklyPlannerView({
                               )
                             }
                             aria-label="افزایش نفرات وعده"
-                            className="w-7 h-7 rounded-lg border border-[#e4ddd0] bg-[#faf7f2] flex items-center justify-center hover:bg-[#f3ede3] cursor-pointer"
+                            className="w-7 h-7 rounded-lg border border-[#e5ddd0] bg-[#fbf8f3] flex items-center justify-center hover:bg-[#f3ede2] cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
                           </button>
@@ -523,7 +523,7 @@ export function WeeklyPlannerView({
                               onRemoveMeal(selectedDay, slot, planned)
                             }
                             aria-label={`حذف ${recipe.nameFa}`}
-                            className="h-8 w-8 rounded-lg text-[#8c8276] hover:text-[#9e3b33] hover:bg-[#fbeceb] flex items-center justify-center transition-colors cursor-pointer"
+                            className="h-8 w-8 rounded-lg text-[#91877c] hover:text-[#9e3b33] hover:bg-[#fbeceb] flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -538,15 +538,15 @@ export function WeeklyPlannerView({
             {/* Secondary Column (Desktop): Scannable 7-Day Week Rhythm */}
             <aside
               aria-label="نمای کلی هفته"
-              className="hidden lg:block lg:col-span-4 bg-[#fffdf9] border border-[#e4ddd0] rounded-xl overflow-hidden"
+              className="hidden lg:block lg:col-span-4 bg-[#ffffff] border border-[#e5ddd0] rounded-xl overflow-hidden"
             >
-              <div className="px-4 py-3.5 bg-[#f3ede3]/55 border-b border-[#e4ddd0]">
-                <h2 className="text-sm font-bold text-[#1f1b18]">
+              <div className="px-4 py-3.5 bg-[#f3ede2]/55 border-b border-[#e5ddd0]">
+                <h2 className="text-sm font-bold text-[#1d1b19]">
                   نمای کلی هفته
                 </h2>
               </div>
 
-              <div className="divide-y divide-[#e4ddd0]">
+              <div className="divide-y divide-[#e5ddd0]">
                 {WEEKDAY_ORDER.map((day) => {
                   const isSelected = day === selectedDay;
                   const dayPlan = weeklyPlan[day] ?? {};
@@ -564,28 +564,28 @@ export function WeeklyPlannerView({
                       aria-label={`نمایش برنامه ${WEEKDAY_LABELS_FA[day]}`}
                       className={`w-full px-4 py-3 text-right transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-[#e8f0e8]/65"
-                          : "hover:bg-[#faf7f2]"
+                          ? "bg-[#e6f2f2]/65"
+                          : "hover:bg-[#fbf8f3]"
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span
                           className={`text-xs font-bold ${
-                            isSelected ? "text-[#315039]" : "text-[#1f1b18]"
+                            isSelected ? "text-[#0f5558]" : "text-[#1d1b19]"
                           }`}
                         >
                           {WEEKDAY_LABELS_FA[day]}
                         </span>
-                        <span className="text-[11px] text-[#8c8276]">
+                        <span className="text-[11px] text-[#91877c]">
                           {toPersianDigits(dayMeals.length)} وعده
                         </span>
                       </div>
                       {dayMeals.length === 0 ? (
-                        <p className="text-[11px] text-[#8c8276]">
+                        <p className="text-[11px] text-[#91877c]">
                           برنامه‌ای ثبت نشده
                         </p>
                       ) : (
-                        <p className="text-xs text-[#5c534a] truncate">
+                        <p className="text-xs text-[#635b52] truncate">
                           {dayMeals.map((m) => m.nameFa).join(" · ")}
                         </p>
                       )}

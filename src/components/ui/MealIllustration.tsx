@@ -15,8 +15,8 @@ const containerSizes = {
   sm: "w-9 h-9",
   md: "w-12 h-12",
   lg: "w-16 h-16",
-  card: "w-full aspect-[4/3] bg-[#f3ede3]/55 p-4",
-  hero: "w-full h-44 sm:h-48 rounded-xl bg-[#f3ede3]/55 p-3",
+  card: "w-full aspect-[4/3] bg-[#f3ede2]/70 p-4",
+  hero: "w-full h-44 sm:h-48 rounded-xl bg-[#f3ede2]/70 p-3",
 };
 
 /**

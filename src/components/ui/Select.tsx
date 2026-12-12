@@ -101,17 +101,17 @@ export function Select<T extends string = string>({
         aria-controls={listboxId}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={handleKeyDown}
-        className={`w-full ${heightClass} rounded-lg border bg-[#fffdf9] text-[#1f1b18] font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3e6347] ${
+        className={`w-full ${heightClass} rounded-lg border bg-white text-[#1d1b19] font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#146c70] ${
           open
-            ? "border-[#3e6347] ring-1 ring-[#3e6347]"
-            : "border-[#e4ddd0] hover:border-[#d3c9b8]"
+            ? "border-[#146c70] ring-1 ring-[#146c70]"
+            : "border-[#e5ddd0] hover:border-[#d4c9b6]"
         }`}
       >
         <span className="truncate">{selectedOption?.label ?? ""}</span>
         <ChevronDown
           strokeWidth={1.75}
-          className={`w-3.5 h-3.5 text-[#8c8276] shrink-0 transition-transform duration-150 ${
-            open ? "rotate-180 text-[#3e6347]" : ""
+          className={`w-3.5 h-3.5 text-[#91877c] shrink-0 transition-transform duration-150 ${
+            open ? "rotate-180 text-[#146c70]" : ""
           }`}
         />
       </button>
@@ -121,7 +121,7 @@ export function Select<T extends string = string>({
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute z-40 mt-1.5 min-w-full w-max max-w-xs max-h-60 overflow-y-auto rounded-xl border border-[#e4ddd0] bg-[#fffdf9] shadow-[0_12px_30px_-10px_rgba(31,27,24,0.14)] p-1"
+          className="absolute z-40 mt-1.5 min-w-full w-max max-w-xs max-h-60 overflow-y-auto rounded-xl border border-[#e5ddd0] bg-white shadow-[0_12px_30px_-10px_rgba(29,27,25,0.14)] p-1"
         >
           {options.map((opt, idx) => {
             const isSelected = opt.value === value;
@@ -138,17 +138,17 @@ export function Select<T extends string = string>({
                 }}
                 className={`flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-xs sm:text-sm cursor-pointer transition-colors ${
                   isSelected
-                    ? "bg-[#e8f0e8] text-[#315039] font-semibold"
+                    ? "bg-[#e6f2f2] text-[#0f5558] font-semibold"
                     : isHighlighted
-                      ? "bg-[#f3ede3] text-[#1f1b18]"
-                      : "text-[#5c534a] hover:bg-[#faf7f2]"
+                      ? "bg-[#f3ede2] text-[#1d1b19]"
+                      : "text-[#635b52] hover:bg-[#fbf8f3]"
                 }`}
               >
                 <span className="truncate">{opt.label}</span>
                 {isSelected && (
                   <Check
                     strokeWidth={1.75}
-                    className="w-3.5 h-3.5 text-[#3e6347] shrink-0"
+                    className="w-3.5 h-3.5 text-[#146c70] shrink-0"
                   />
                 )}
               </li>

@@ -124,7 +124,7 @@ function RecipeDetailContent({
 
       {/* Description & Metadata */}
       <div>
-        <p className="text-sm text-[#5c534a] leading-relaxed">
+        <p className="text-sm text-[#635b52] leading-relaxed">
           {recipe.descriptionFa}
         </p>
         <div className="flex flex-wrap items-center gap-2 mt-3">
@@ -148,21 +148,21 @@ function RecipeDetailContent({
       </div>
 
       {/* Ingredients Section (Flat with Hairline Dividers) */}
-      <div className="pt-4 border-t border-[#e4ddd0]">
+      <div className="pt-4 border-t border-[#e5ddd0]">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#1f1b18]">
-            <Users className="w-4 h-4 text-[#3e6347]" />
+          <div className="flex items-center gap-2 text-sm font-bold text-[#1d1b19]">
+            <Users className="w-4 h-4 text-[#146c70]" />
             <span>
               مواد لازم (دستور پایه: {toPersianDigits(recipe.servings)} نفر)
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-[#5c534a]">تعداد نفرات:</span>
+            <span className="text-xs text-[#635b52]">تعداد نفرات:</span>
             <button
               type="button"
               onClick={() => setServings((s) => Math.max(1, s - 1))}
               aria-label="کاهش نفرات"
-              className="w-7 h-7 rounded-lg border border-[#e4ddd0] bg-[#faf7f2] flex items-center justify-center hover:bg-[#f3ede3] cursor-pointer"
+              className="w-7 h-7 rounded-lg border border-[#e5ddd0] bg-[#fbf8f3] flex items-center justify-center hover:bg-[#f3ede2] cursor-pointer"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
@@ -173,14 +173,14 @@ function RecipeDetailContent({
               type="button"
               onClick={() => setServings((s) => Math.min(20, s + 1))}
               aria-label="افزایش نفرات"
-              className="w-7 h-7 rounded-lg border border-[#e4ddd0] bg-[#faf7f2] flex items-center justify-center hover:bg-[#f3ede3] cursor-pointer"
+              className="w-7 h-7 rounded-lg border border-[#e5ddd0] bg-[#fbf8f3] flex items-center justify-center hover:bg-[#f3ede2] cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        <ul className="divide-y divide-[#e4ddd0]">
+        <ul className="divide-y divide-[#e5ddd0]">
           {recipe.ingredients.map((ing, idx) => {
             const catalogItem = INGREDIENT_CATALOG_MAP.get(ing.ingredientId);
             if (!catalogItem) return null;
@@ -201,16 +201,16 @@ function RecipeDetailContent({
                     alt={catalogItem.nameFa}
                     size="sm"
                   />
-                  <span className="text-[#1f1b18] font-medium">
+                  <span className="text-[#1d1b19] font-medium">
                     {catalogItem.nameFa}
                   </span>
                   {inPantry && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#e8f0e8] text-[#315039]">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#eaf1eb] text-[#4f7356]">
                       در منزل موجود
                     </span>
                   )}
                 </div>
-                <span className="text-[#5c534a] text-xs sm:text-sm">
+                <span className="text-[#635b52] text-xs sm:text-sm">
                   {formatQuantityWithUnitFa(scaledQty, ing.unit)}
                 </span>
               </li>
@@ -221,12 +221,12 @@ function RecipeDetailContent({
 
       {/* Preparation Steps */}
       {recipe.preparationStepsFa.length > 0 && (
-        <div className="pt-4 border-t border-[#e4ddd0]">
-          <h3 className="text-sm font-bold text-[#1f1b18] mb-3">طرز تهیه</h3>
-          <ol className="space-y-2.5 text-xs sm:text-sm text-[#5c534a] leading-relaxed">
+        <div className="pt-4 border-t border-[#e5ddd0]">
+          <h3 className="text-sm font-bold text-[#1d1b19] mb-3">طرز تهیه</h3>
+          <ol className="space-y-2.5 text-xs sm:text-sm text-[#635b52] leading-relaxed">
             {recipe.preparationStepsFa.map((stepText, i) => (
               <li key={i} className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-md bg-[#e8f0e8] text-[#315039] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-md bg-[#e6f2f2] text-[#0f5558] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                   {toPersianDigits(i + 1)}
                 </span>
                 <span>{stepText}</span>
@@ -237,8 +237,8 @@ function RecipeDetailContent({
       )}
 
       {/* Add to Weekly Plan (Pill Selectors) */}
-      <div className="pt-4 border-t border-[#e4ddd0] space-y-3">
-        <p className="text-xs font-bold text-[#1f1b18]">
+      <div className="pt-4 border-t border-[#e5ddd0] space-y-3">
+        <p className="text-xs font-bold text-[#1d1b19]">
           افزودن به برنامه هفته
         </p>
 
@@ -250,8 +250,8 @@ function RecipeDetailContent({
               onClick={() => setTargetDay(day)}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                 targetDay === day
-                  ? "bg-[#3e6347] text-[#fffdf9] border-[#3e6347]"
-                  : "bg-[#faf7f2] text-[#5c534a] border-[#e4ddd0] hover:bg-[#f3ede3]"
+                  ? "bg-[#146c70] text-[#ffffff] border-[#146c70]"
+                  : "bg-[#fbf8f3] text-[#635b52] border-[#e5ddd0] hover:bg-[#f3ede2]"
               }`}
             >
               {WEEKDAY_LABELS_FA[day]}
@@ -268,8 +268,8 @@ function RecipeDetailContent({
                 onClick={() => setTargetSlot(slot)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                   targetSlot === slot
-                    ? "bg-[#f7ece2] text-[#b86b35] border-[#ebd2bd]"
-                    : "bg-[#faf7f2] text-[#5c534a] border-[#e4ddd0] hover:bg-[#f3ede3]"
+                    ? "bg-[#f8eae4] text-[#b85a3a] border-[#ebd0c5]"
+                    : "bg-[#fbf8f3] text-[#635b52] border-[#e5ddd0] hover:bg-[#f3ede2]"
                 }`}
               >
                 {MEAL_SLOT_LABELS_FA[slot]}
@@ -292,7 +292,7 @@ function RecipeDetailContent({
         </div>
 
         {existingRecipe && existingRecipe.id !== recipe.id && (
-          <p className="text-xs text-[#b86b35]">
+          <p className="text-xs text-[#b85a3a]">
             در این وعده هم‌اکنون «{existingRecipe.nameFa}» ثبت شده است و جایگزین می‌شود.
           </p>
         )}

@@ -89,14 +89,14 @@ export function RecipePickerModal({
           <AppIcon
             icon={Search}
             size="md"
-            className="text-[#8c8276] absolute start-3 top-1/2 -translate-y-1/2"
+            className="text-[#91877c] absolute start-3 top-1/2 -translate-y-1/2"
           />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="جستجوی نام غذا..."
-            className="w-full h-10 ps-9 pe-3 rounded-lg border border-[#e4ddd0] bg-[#faf7f2] text-sm focus:outline-none focus:ring-2 focus:ring-[#3e6347] focus:bg-[#fffdf9]"
+            className="w-full h-10 ps-9 pe-3 rounded-lg border border-[#e5ddd0] bg-[#fbf8f3] text-sm focus:outline-none focus:ring-2 focus:ring-[#146c70] focus:bg-[#ffffff]"
           />
         </div>
 
@@ -110,8 +110,8 @@ export function RecipePickerModal({
                 onClick={() => setCategory(cat)}
                 className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap border transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#3e6347] text-[#fffdf9] border-[#3e6347]"
-                    : "bg-[#fffdf9] text-[#5c534a] border-[#e4ddd0] hover:bg-[#f3ede3]"
+                    ? "bg-[#146c70] text-[#ffffff] border-[#146c70]"
+                    : "bg-[#ffffff] text-[#635b52] border-[#e5ddd0] hover:bg-[#f3ede2]"
                 }`}
               >
                 {cat === "all" ? "همه" : RECIPE_CATEGORY_LABELS_FA[cat]}
@@ -121,7 +121,7 @@ export function RecipePickerModal({
         </div>
 
         {filtered.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#5c534a]">
+          <div className="py-10 text-center text-sm text-[#635b52]">
             غذایی با این مشخصات پیدا نشد.
           </div>
         ) : (
@@ -144,8 +144,8 @@ export function RecipePickerModal({
                   }}
                   className={`flex items-center gap-3 p-3 rounded-xl border text-right transition-colors cursor-pointer ${
                     isSelected
-                      ? "border-[#3e6347] bg-[#e8f0e8]/60"
-                      : "border-[#e4ddd0] bg-[#fffdf9] hover:bg-[#faf7f2]"
+                      ? "border-[#146c70] bg-[#e6f2f2]/60"
+                      : "border-[#e5ddd0] bg-[#ffffff] hover:bg-[#fbf8f3]"
                   }`}
                 >
                   <MealIllustration
@@ -156,18 +156,18 @@ export function RecipePickerModal({
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-[#1f1b18] truncate">
+                      <span className="text-sm font-bold text-[#1d1b19] truncate">
                         {recipe.nameFa}
                       </span>
                       {isSelected && (
                         <AppIcon
                           icon={Check}
                           size="md"
-                          className="text-[#3e6347]"
+                          className="text-[#146c70]"
                         />
                       )}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-[#5c534a] mt-1">
+                    <div className="flex items-center gap-2 text-xs text-[#635b52] mt-1">
                       <span className="inline-flex items-center gap-1">
                         <AppIcon icon={Clock} size="sm" />
                         {formatMinutesFa(
@@ -175,7 +175,7 @@ export function RecipePickerModal({
                         )}
                       </span>
                     </div>
-                    <p className="text-xs font-semibold text-[#3e6347] mt-1">
+                    <p className="text-xs font-semibold text-[#146c70] mt-1">
                       {formatToman(cost)}
                     </p>
                   </div>

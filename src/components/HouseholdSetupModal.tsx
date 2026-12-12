@@ -165,7 +165,7 @@ function HouseholdSetupForm({
   return (
     <form onSubmit={(e) => handleSave(e, false)} className="space-y-5">
       {/* Tabs */}
-      <div className="flex gap-1.5 border-b border-[#e4ddd0] pb-3">
+      <div className="flex gap-1.5 border-b border-[#e5ddd0] pb-3">
         {(
           [
             { id: "household", label: "خانواده و بودجه" },
@@ -179,8 +179,8 @@ function HouseholdSetupForm({
             onClick={() => setTab(t.id)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
               tab === t.id
-                ? "bg-[#3e6347] text-[#fffdf9]"
-                : "bg-[#faf7f2] text-[#5c534a] hover:bg-[#f3ede3]"
+                ? "bg-[#146c70] text-[#ffffff]"
+                : "bg-[#fbf8f3] text-[#635b52] hover:bg-[#f3ede2]"
             }`}
           >
             {t.label}
@@ -191,15 +191,15 @@ function HouseholdSetupForm({
       {tab === "household" && (
         <div className="space-y-5">
           <div>
-            <span className="flex items-center gap-1.5 text-sm font-semibold text-[#1f1b18] mb-2">
-              <Users className="w-4 h-4 text-[#3e6347]" />
+            <span className="flex items-center gap-1.5 text-sm font-semibold text-[#1d1b19] mb-2">
+              <Users className="w-4 h-4 text-[#146c70]" />
               <span>
                 اعضای سر سفره ({toPersianDigits(effectiveMembers)} نفر)
               </span>
             </span>
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="flex items-center justify-between p-3 rounded-xl border border-[#e4ddd0] bg-[#faf7f2]">
-                <span className="text-xs font-medium text-[#5c534a]">
+              <div className="flex items-center justify-between p-3 rounded-xl border border-[#e5ddd0] bg-[#fbf8f3]">
+                <span className="text-xs font-medium text-[#635b52]">
                   بزرگسال
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -207,7 +207,7 @@ function HouseholdSetupForm({
                     type="button"
                     onClick={() => setAdults((a) => Math.max(1, a - 1))}
                     aria-label="کاهش بزرگسال"
-                    className="w-7 h-7 rounded-lg border border-[#e4ddd0] bg-[#fffdf9] flex items-center justify-center hover:bg-[#f3ede3] cursor-pointer"
+                    className="w-7 h-7 rounded-lg border border-[#e5ddd0] bg-[#ffffff] flex items-center justify-center hover:bg-[#f3ede2] cursor-pointer"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
@@ -218,21 +218,21 @@ function HouseholdSetupForm({
                     type="button"
                     onClick={() => setAdults((a) => Math.min(15, a + 1))}
                     aria-label="افزایش بزرگسال"
-                    className="w-7 h-7 rounded-lg border border-[#e4ddd0] bg-[#fffdf9] flex items-center justify-center hover:bg-[#f3ede3] cursor-pointer"
+                    className="w-7 h-7 rounded-lg border border-[#e5ddd0] bg-[#ffffff] flex items-center justify-center hover:bg-[#f3ede2] cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-xl border border-[#e4ddd0] bg-[#faf7f2]">
-                <span className="text-xs font-medium text-[#5c534a]">کودک</span>
+              <div className="flex items-center justify-between p-3 rounded-xl border border-[#e5ddd0] bg-[#fbf8f3]">
+                <span className="text-xs font-medium text-[#635b52]">کودک</span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setChildren((c) => Math.max(0, c - 1))}
                     aria-label="کاهش کودک"
-                    className="w-7 h-7 rounded-lg border border-[#e4ddd0] bg-[#fffdf9] flex items-center justify-center hover:bg-[#f3ede3] cursor-pointer"
+                    className="w-7 h-7 rounded-lg border border-[#e5ddd0] bg-[#ffffff] flex items-center justify-center hover:bg-[#f3ede2] cursor-pointer"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
@@ -243,7 +243,7 @@ function HouseholdSetupForm({
                     type="button"
                     onClick={() => setChildren((c) => Math.min(15, c + 1))}
                     aria-label="افزایش کودک"
-                    className="w-7 h-7 rounded-lg border border-[#e4ddd0] bg-[#fffdf9] flex items-center justify-center hover:bg-[#f3ede3] cursor-pointer"
+                    className="w-7 h-7 rounded-lg border border-[#e5ddd0] bg-[#ffffff] flex items-center justify-center hover:bg-[#f3ede2] cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -255,9 +255,9 @@ function HouseholdSetupForm({
           <div>
             <label
               htmlFor="weekly-budget-input"
-              className="flex items-center gap-1.5 text-sm font-semibold text-[#1f1b18] mb-2"
+              className="flex items-center gap-1.5 text-sm font-semibold text-[#1d1b19] mb-2"
             >
-              <Wallet className="w-4 h-4 text-[#3e6347]" />
+              <Wallet className="w-4 h-4 text-[#146c70]" />
               <span>بودجه هفتگی خرید (تومان)</span>
             </label>
             <input
@@ -267,10 +267,10 @@ function HouseholdSetupForm({
               dir="ltr"
               value={budget}
               onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, ""))}
-              className="w-full h-10 px-3 rounded-xl border border-[#e4ddd0] bg-[#fffdf9] text-left font-medium text-sm focus:outline-none focus:ring-2 focus:ring-[#3e6347]"
+              className="w-full h-10 px-3 rounded-xl border border-[#e5ddd0] bg-[#ffffff] text-left font-medium text-sm focus:outline-none focus:ring-2 focus:ring-[#146c70]"
               placeholder="3500000"
             />
-            <p className="text-xs text-[#5c534a] mt-1.5">
+            <p className="text-xs text-[#635b52] mt-1.5">
               مبلغ انتخابی: {formatToman(parsedBudgetPreview)}
             </p>
             <div className="flex flex-wrap gap-1.5 mt-2">
@@ -281,8 +281,8 @@ function HouseholdSetupForm({
                   onClick={() => setBudget(String(preset))}
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                     parsedBudgetPreview === preset
-                      ? "bg-[#e8f0e8] border-[#3e6347] text-[#315039]"
-                      : "bg-[#fffdf9] border-[#e4ddd0] text-[#5c534a] hover:bg-[#f3ede3]"
+                      ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
+                      : "bg-[#ffffff] border-[#e5ddd0] text-[#635b52] hover:bg-[#f3ede2]"
                   }`}
                 >
                   {formatToman(preset)}
@@ -296,7 +296,7 @@ function HouseholdSetupForm({
       {tab === "diet" && (
         <div className="space-y-4">
           <div>
-            <span className="block text-sm font-semibold text-[#1f1b18] mb-2">
+            <span className="block text-sm font-semibold text-[#1d1b19] mb-2">
               رژیم غذایی
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -307,8 +307,8 @@ function HouseholdSetupForm({
                   onClick={() => setDietaryPattern(p)}
                   className={`p-2.5 rounded-xl border text-right text-xs font-medium transition-colors cursor-pointer ${
                     dietaryPattern === p
-                      ? "bg-[#e8f0e8] border-[#3e6347] text-[#315039]"
-                      : "bg-[#fffdf9] border-[#e4ddd0] text-[#5c534a] hover:bg-[#f3ede3]"
+                      ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
+                      : "bg-[#ffffff] border-[#e5ddd0] text-[#635b52] hover:bg-[#f3ede2]"
                   }`}
                 >
                   {DIETARY_PATTERN_LABELS_FA[p].label}
@@ -318,7 +318,7 @@ function HouseholdSetupForm({
           </div>
 
           <div>
-            <span className="block text-sm font-semibold text-[#1f1b18] mb-2">
+            <span className="block text-sm font-semibold text-[#1d1b19] mb-2">
               حساسیت‌های غذایی (حذف قطعی)
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -331,8 +331,8 @@ function HouseholdSetupForm({
                     onClick={() => toggleItem(setAllergies, a)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                       active
-                        ? "bg-[#f7ece2] border-[#b86b35] text-[#b86b35]"
-                        : "bg-[#fffdf9] border-[#e4ddd0] text-[#5c534a] hover:bg-[#f3ede3]"
+                        ? "bg-[#f8eae4] border-[#b85a3a] text-[#b85a3a]"
+                        : "bg-[#ffffff] border-[#e5ddd0] text-[#635b52] hover:bg-[#f3ede2]"
                     }`}
                   >
                     {ALLERGEN_LABELS_FA[a]}
@@ -347,7 +347,7 @@ function HouseholdSetupForm({
       {tab === "schedule" && (
         <div className="space-y-4">
           <div>
-            <span className="block text-sm font-semibold text-[#1f1b18] mb-2">
+            <span className="block text-sm font-semibold text-[#1d1b19] mb-2">
               وعده‌های موردنیاز
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -358,8 +358,8 @@ function HouseholdSetupForm({
                   onClick={() => toggleItem(setPreferredSlots, s, true)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                     preferredSlots.includes(s)
-                      ? "bg-[#e8f0e8] border-[#3e6347] text-[#315039]"
-                      : "bg-[#fffdf9] border-[#e4ddd0] text-[#5c534a] hover:bg-[#f3ede3]"
+                      ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
+                      : "bg-[#ffffff] border-[#e5ddd0] text-[#635b52] hover:bg-[#f3ede2]"
                   }`}
                 >
                   {MEAL_SLOT_LABELS_FA[s]}
@@ -369,7 +369,7 @@ function HouseholdSetupForm({
           </div>
 
           <div>
-            <span className="block text-sm font-semibold text-[#1f1b18] mb-2">
+            <span className="block text-sm font-semibold text-[#1d1b19] mb-2">
               روزهای پخت
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -380,8 +380,8 @@ function HouseholdSetupForm({
                   onClick={() => toggleItem(setCookingDays, d, true)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                     cookingDays.includes(d)
-                      ? "bg-[#e8f0e8] border-[#3e6347] text-[#315039]"
-                      : "bg-[#fffdf9] border-[#e4ddd0] text-[#5c534a] hover:bg-[#f3ede3]"
+                      ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
+                      : "bg-[#ffffff] border-[#e5ddd0] text-[#635b52] hover:bg-[#f3ede2]"
                   }`}
                 >
                   {WEEKDAY_LABELS_FA[d]}
@@ -391,7 +391,7 @@ function HouseholdSetupForm({
           </div>
 
           <div>
-            <span className="block text-sm font-semibold text-[#1f1b18] mb-2">
+            <span className="block text-sm font-semibold text-[#1d1b19] mb-2">
               وسایل آشپزخانه
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -402,8 +402,8 @@ function HouseholdSetupForm({
                   onClick={() => toggleItem(setEquipment, eq, true)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                     equipment.includes(eq)
-                      ? "bg-[#e8f0e8] border-[#3e6347] text-[#315039]"
-                      : "bg-[#fffdf9] border-[#e4ddd0] text-[#5c534a] hover:bg-[#f3ede3]"
+                      ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
+                      : "bg-[#ffffff] border-[#e5ddd0] text-[#635b52] hover:bg-[#f3ede2]"
                   }`}
                 >
                   {EQUIPMENT_LABELS_FA[eq]}
@@ -414,7 +414,7 @@ function HouseholdSetupForm({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#e4ddd0]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#e5ddd0]">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -422,7 +422,7 @@ function HouseholdSetupForm({
               onSave({ setupCompleted: false });
               onClose();
             }}
-            className="text-xs font-medium text-[#3e6347] hover:underline cursor-pointer"
+            className="text-xs font-medium text-[#146c70] hover:underline cursor-pointer"
           >
             تنظیم گام‌به‌گام
           </button>
@@ -442,7 +442,7 @@ function HouseholdSetupForm({
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="text-[#8c8276] hover:text-[#1f1b18] cursor-pointer"
+                className="text-[#91877c] hover:text-[#1d1b19] cursor-pointer"
               >
                 انصراف
               </button>
@@ -451,7 +451,7 @@ function HouseholdSetupForm({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-1 text-xs text-[#8c8276] hover:text-[#1f1b18] cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs text-[#91877c] hover:text-[#1d1b19] cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>برنامه نمونه</span>

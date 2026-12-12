@@ -32,7 +32,7 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl" className={`${peyda.variable} ${peyda.className} h-full`}>
       <body
-        className={`${peyda.className} min-h-full flex flex-col bg-[#faf7f2] text-[#1f1b18]`}
+        className={`${peyda.className} min-h-full flex flex-col bg-[#fbf8f3] text-[#1d1b19]`}
       >
         {children}
       </body>
