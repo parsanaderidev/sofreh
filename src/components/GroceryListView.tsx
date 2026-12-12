@@ -234,9 +234,9 @@ export function GroceryListView({
       {/* Section 2: Add Manual Item */}
       <form
         onSubmit={handleAddManual}
-        className="p-4 rounded-[14px] bg-[#FFFDF9] border border-[#E5DDD0] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
+        className="p-4 rounded-[14px] bg-[#FFFDF9] border border-[#E5DDD0] grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end"
       >
-        <div className="sm:col-span-4">
+        <div className="col-span-2 sm:col-span-4">
           <label className="block text-[11px] font-semibold text-[#545B56] mb-1">
             افزودن قلم دستی
           </label>
@@ -249,7 +249,7 @@ export function GroceryListView({
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="col-span-1 sm:col-span-2">
           <label className="block text-[11px] font-semibold text-[#545B56] mb-1">
             مقدار
           </label>
@@ -263,7 +263,7 @@ export function GroceryListView({
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="col-span-1 sm:col-span-2">
           <label className="block text-[11px] font-semibold text-[#545B56] mb-1">
             واحد
           </label>
@@ -275,7 +275,7 @@ export function GroceryListView({
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="col-span-1 sm:col-span-2">
           <label className="block text-[11px] font-semibold text-[#545B56] mb-1">
             دسته
           </label>
@@ -287,7 +287,7 @@ export function GroceryListView({
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="col-span-1 sm:col-span-2">
           <Button type="submit" variant="primary" size="md" className="w-full">
             <AppIcon icon={Plus} size="sm" />
             <span>افزودن</span>

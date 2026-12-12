@@ -255,7 +255,7 @@ export function WeeklyPlannerView({
       >
         <CornerOrnaments />
 
-        <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 pt-1 px-1">
           <div>
             <span className="text-[11px] font-semibold text-[#146C70]">
               منوی روزانه

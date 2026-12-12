@@ -177,7 +177,7 @@ export function AppShell({
                     className={isActive ? "text-[#146C70]" : "text-[#8A8E88]"}
                   />
                   {item.id === "groceries" && groceryCount > 0 && (
-                    <span className="absolute -top-1.5 -end-2.5 min-w-[16px] h-4 px-1 rounded-[5px] bg-[#146C70] text-[#FFFDF9] text-[10px] leading-4 text-center tabular-nums">
+                    <span className="absolute -top-2 -end-3.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#146C70] text-[#FFFDF9] border-2 border-[#FFFDF9] text-[10px] leading-[14px] text-center tabular-nums">
                       {toPersianDigits(groceryCount)}
                     </span>
                   )}

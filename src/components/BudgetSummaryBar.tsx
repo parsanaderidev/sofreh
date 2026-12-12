@@ -29,18 +29,18 @@ export function BudgetSummaryBar({
       aria-label="تراز بودجه هفتگی"
       className="rounded-[12px] bg-[#FFFDF9] border border-[#E5DDD0] p-4 sm:p-5"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <span className="text-[11px] font-medium text-[#545B56]">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="min-w-0">
+          <span className="block text-[11px] font-medium text-[#545B56]">
             برآورد هزینهٔ هفته ({toPersianDigits(plannedMealsCount)} وعده)
           </span>
-          <div className="mt-0.5 text-xl sm:text-[22px] font-bold text-[#1C201E] tabular-nums">
+          <div className="mt-0.5 text-lg sm:text-[22px] font-bold text-[#1C201E] tabular-nums whitespace-nowrap">
             {formatToman(estimatedCostToman)}
           </div>
         </div>
 
         <span
-          className={`px-2.5 py-1 rounded-[6px] text-[11px] font-semibold tabular-nums ${
+          className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-[6px] text-[11px] font-semibold tabular-nums ${
             isOverBudget
               ? "bg-[#F7ECE7] text-[#B85A3A]"
               : "bg-[#E7F2F2] text-[#0F5558]"
