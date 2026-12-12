@@ -2,25 +2,24 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  AlertCircle,
-  BookOpen,
-  Clock,
-  Minus,
-  Plus,
-  RefreshCw,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
+  SofrehAlertIcon,
+  SofrehBookIcon,
+  SofrehClockIcon,
+  SofrehMinusIcon,
+  SofrehPlusIcon,
+  SofrehShamsehIcon,
+  SofrehSwapIcon,
+  SofrehTrashIcon,
+  MealSlotIcon,
+} from "@/components/ui/SofrehIcons";
 import { BudgetSummaryBar } from "@/components/BudgetSummaryBar";
 import { RecipePickerModal } from "@/components/RecipePickerModal";
-import { AppIcon } from "@/components/ui/AppIcon";
 import { Button } from "@/components/ui/Button";
 import { MealIllustration } from "@/components/ui/MealIllustration";
 import {
   GirihBackdrop,
   ShamsehDivider,
 } from "@/components/ui/PersianOrnaments";
-import { MealSlotIcon } from "@/components/ui/SofrehIcons";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import { RECIPE_MAP } from "@/data/recipes";
 import type { WeeklyBudgetSummary } from "@/lib/budget";
@@ -122,7 +121,7 @@ export function WeeklyPlannerView({
   return (
     <div className="space-y-8">
       {/* Section 1: Editorial Intro & Budget Band (Warm Sand + Subtle Girih Texture) */}
-      <section className="relative overflow-hidden rounded-[16px] bg-[#F2ECE1] border border-[#E5DDD0] p-5 sm:p-7">
+      <section className="relative rounded-[16px] bg-[#F2ECE1] border border-[#E5DDD0] p-5 sm:p-7">
         <GirihBackdrop />
         <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 space-y-4">
@@ -145,11 +144,11 @@ export function WeeklyPlannerView({
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <Button variant="primary" size="md" onClick={onRegeneratePlan}>
-                <AppIcon icon={Sparkles} size="sm" />
+                <SofrehShamsehIcon size={16} />
                 <span>چیدمان هوشمند هفته</span>
               </Button>
               <Button variant="secondary" size="md" onClick={onGoToRecipes}>
-                <AppIcon icon={BookOpen} size="sm" />
+                <SofrehBookIcon size={16} />
                 <span>کتابچه غذاها</span>
               </Button>
               {budgetSummary.plannedMealsCount > 0 && (
@@ -173,9 +172,8 @@ export function WeeklyPlannerView({
       {diagnostics && diagnostics.warningsFa.length > 0 && (
         <div className="flex items-start justify-between gap-3 px-4 py-3 rounded-[10px] bg-[#F7ECE7] border border-[#E8C8BC] text-xs text-[#9E3B33]">
           <div className="flex items-start gap-2.5">
-            <AppIcon
-              icon={AlertCircle}
-              size="sm"
+            <SofrehAlertIcon
+              size={16}
               className="mt-0.5 text-[#B85A3A]"
             />
             <div className="space-y-1">
@@ -319,9 +317,8 @@ export function WeeklyPlannerView({
                         </button>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#545B56] tabular-nums">
                           <span className="inline-flex items-center gap-1">
-                            <AppIcon
-                              icon={Clock}
-                              size="xs"
+                            <SofrehClockIcon
+                              size={14}
                               className="text-[#8A8E88]"
                             />
                             {formatMinutesFa(
@@ -353,7 +350,7 @@ export function WeeklyPlannerView({
                           aria-label="کاهش تعداد نفرات"
                           className="w-6 h-6 rounded-[6px] flex items-center justify-center text-[#545B56] hover:bg-[#FFFDF9] hover:text-[#1C201E] transition-colors cursor-pointer"
                         >
-                          <AppIcon icon={Minus} size="xs" />
+                          <SofrehMinusIcon size={13} />
                         </button>
                         <span className="text-xs font-semibold text-[#1C201E] min-w-[44px] text-center tabular-nums">
                           {toPersianDigits(servings)} نفر
@@ -370,7 +367,7 @@ export function WeeklyPlannerView({
                           aria-label="افزایش تعداد نفرات"
                           className="w-6 h-6 rounded-[6px] flex items-center justify-center text-[#545B56] hover:bg-[#FFFDF9] hover:text-[#1C201E] transition-colors cursor-pointer"
                         >
-                          <AppIcon icon={Plus} size="xs" />
+                          <SofrehPlusIcon size={13} />
                         </button>
                       </div>
 
@@ -386,7 +383,7 @@ export function WeeklyPlannerView({
                             })
                           }
                         >
-                          <AppIcon icon={RefreshCw} size="xs" />
+                          <SofrehSwapIcon size={14} />
                           <span>تعویض</span>
                         </Button>
                         <button
@@ -397,7 +394,7 @@ export function WeeklyPlannerView({
                           aria-label={`حذف ${recipe.nameFa}`}
                           className="p-2 rounded-[8px] text-[#8A8E88] hover:text-[#B85A3A] hover:bg-[#F7ECE7] transition-colors cursor-pointer"
                         >
-                          <AppIcon icon={Trash2} size="sm" />
+                          <SofrehTrashIcon size={16} />
                         </button>
                       </div>
                     </div>
@@ -424,7 +421,7 @@ export function WeeklyPlannerView({
                         setPickerTarget({ day: selectedDay, slot })
                       }
                     >
-                      <AppIcon icon={Plus} size="xs" />
+                      <SofrehPlusIcon size={14} />
                       <span>انتخاب غذا</span>
                     </Button>
                   </div>

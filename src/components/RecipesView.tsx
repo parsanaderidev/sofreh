@@ -1,8 +1,12 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { AlertTriangle, Clock, Search, X } from "lucide-react";
-import { AppIcon } from "@/components/ui/AppIcon";
+import {
+  SofrehAlertIcon,
+  SofrehClockIcon,
+  SofrehCloseIcon,
+  SofrehSearchIcon,
+} from "@/components/ui/SofrehIcons";
 import { Badge } from "@/components/ui/Badge";
 import { MealIllustration } from "@/components/ui/MealIllustration";
 import {
@@ -109,7 +113,7 @@ export function RecipesView({
   return (
     <div className="space-y-8">
       {/* Section 1: Cookbook Editorial Header Band */}
-      <section className="relative overflow-hidden rounded-[16px] bg-[#F2ECE1] border border-[#E5DDD0] p-5 sm:p-7 space-y-5">
+      <section className="relative rounded-[16px] bg-[#F2ECE1] border border-[#E5DDD0] p-5 sm:p-7 space-y-5">
         <GirihBackdrop />
         <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
@@ -133,9 +137,8 @@ export function RecipesView({
         <div className="relative space-y-3">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <div className="relative flex-1 flex items-center">
-              <AppIcon
-                icon={Search}
-                size="sm"
+              <SofrehSearchIcon
+                size={16}
                 className="text-[#8A8E88] absolute start-3 pointer-events-none"
               />
               <input
@@ -152,7 +155,7 @@ export function RecipesView({
                   aria-label="پاک‌کردن جستجو"
                   className="absolute end-2.5 text-[#8A8E88] hover:text-[#1C201E] cursor-pointer"
                 >
-                  <AppIcon icon={X} size="xs" />
+                  <SofrehCloseIcon size={14} />
                 </button>
               )}
             </div>
@@ -233,7 +236,7 @@ export function RecipesView({
               </p>
               <div className="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-[#545B56] tabular-nums">
                 <span className="inline-flex items-center gap-1">
-                  <AppIcon icon={Clock} size="xs" className="text-[#8A8E88]" />
+                  <SofrehClockIcon size={14} className="text-[#8A8E88]" />
                   {formatMinutesFa(spotlight.totalMinutes)}
                 </span>
                 <span className="font-bold text-[#146C70]">
@@ -279,7 +282,7 @@ export function RecipesView({
                   </Badge>
                   {!allowed && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B85A3A]">
-                      <AppIcon icon={AlertTriangle} size="xs" />
+                      <SofrehAlertIcon size={13} />
                       <span>خارج از محدودیت</span>
                     </span>
                   )}
@@ -294,9 +297,8 @@ export function RecipesView({
 
                 <div className="mt-auto pt-3.5 border-t border-[#E5DDD0]/70 flex items-center justify-between text-xs text-[#545B56] tabular-nums">
                   <span className="inline-flex items-center gap-1">
-                    <AppIcon
-                      icon={Clock}
-                      size="xs"
+                    <SofrehClockIcon
+                      size={14}
                       className="text-[#8A8E88]"
                     />
                     {formatMinutesFa(totalMinutes)}

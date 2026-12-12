@@ -1,8 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { CalendarPlus, Clock, Minus, Plus, Users } from "lucide-react";
-import { AppIcon } from "@/components/ui/AppIcon";
+import {
+  SofrehCalendarPlusIcon,
+  SofrehClockIcon,
+  SofrehMinusIcon,
+  SofrehPlusIcon,
+  SofrehUsersIcon,
+} from "@/components/ui/SofrehIcons";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { IngredientIcon } from "@/components/ui/IngredientIcon";
@@ -105,13 +110,13 @@ export function RecipeDetailModal({
             </div>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-[#545B56] tabular-nums pt-1">
               <span className="inline-flex items-center gap-1">
-                <AppIcon icon={Clock} size="xs" className="text-[#8A8E88]" />
+                <SofrehClockIcon size={14} className="text-[#8A8E88]" />
                 {formatMinutesFa(
                   recipe.prepTimeMinutes + recipe.cookTimeMinutes
                 )}
               </span>
               <span className="inline-flex items-center gap-1">
-                <AppIcon icon={Users} size="xs" className="text-[#8A8E88]" />
+                <SofrehUsersIcon size={14} className="text-[#8A8E88]" />
                 {toPersianDigits(servings)} نفر
               </span>
               <span className="font-bold text-[#146C70]">
@@ -133,7 +138,7 @@ export function RecipeDetailModal({
               aria-label="کاهش نفرات"
               className="w-7 h-7 rounded-[7px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-center text-[#1C201E] hover:border-[#146C70] cursor-pointer"
             >
-              <AppIcon icon={Minus} size="xs" />
+              <SofrehMinusIcon size={14} />
             </button>
             <span className="text-xs font-bold min-w-[48px] text-center tabular-nums">
               {toPersianDigits(servings)} نفر
@@ -144,7 +149,7 @@ export function RecipeDetailModal({
               aria-label="افزایش نفرات"
               className="w-7 h-7 rounded-[7px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-center text-[#1C201E] hover:border-[#146C70] cursor-pointer"
             >
-              <AppIcon icon={Plus} size="xs" />
+              <SofrehPlusIcon size={14} />
             </button>
           </div>
         </div>
@@ -224,7 +229,7 @@ export function RecipeDetailModal({
               onClose();
             }}
           >
-            <AppIcon icon={CalendarPlus} size="sm" />
+            <SofrehCalendarPlusIcon size={16} />
             <span>افزودن به برنامه</span>
           </Button>
         </div>

@@ -1,14 +1,13 @@
 "use client";
 
 import React from "react";
-import {
-  BookOpen,
-  CalendarDays,
-  ShoppingBasket,
-  SlidersHorizontal,
-} from "lucide-react";
 import { SofrehLogo } from "@/components/brand/SofrehLogo";
-import { AppIcon } from "@/components/ui/AppIcon";
+import {
+  SofrehBasketIcon,
+  SofrehBookIcon,
+  SofrehCalendarIcon,
+  SofrehSlidersIcon,
+} from "@/components/ui/SofrehIcons";
 import type { WeeklyBudgetSummary } from "@/lib/budget";
 import { toPersianDigits } from "@/lib/format";
 
@@ -27,11 +26,11 @@ interface AppShellProps {
 const NAV_ITEMS: {
   id: AppTab;
   label: string;
-  icon: typeof CalendarDays;
+  Icon: typeof SofrehCalendarIcon;
 }[] = [
-  { id: "planner", label: "برنامه هفته", icon: CalendarDays },
-  { id: "recipes", label: "دستور غذاها", icon: BookOpen },
-  { id: "groceries", label: "فهرست خرید", icon: ShoppingBasket },
+  { id: "planner", label: "برنامه هفته", Icon: SofrehCalendarIcon },
+  { id: "recipes", label: "دستور غذاها", Icon: SofrehBookIcon },
+  { id: "groceries", label: "فهرست خرید", Icon: SofrehBasketIcon },
 ];
 
 export function AppShell({
@@ -65,6 +64,7 @@ export function AppShell({
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
+              const Icon = item.Icon;
               return (
                 <button
                   key={item.id}
@@ -77,15 +77,14 @@ export function AppShell({
                       : "text-[#545B56] hover:text-[#1C201E] font-medium"
                   }`}
                 >
-                  <AppIcon
-                    icon={item.icon}
-                    size="sm"
+                  <Icon
+                    size={17}
                     className={isActive ? "text-[#146C70]" : "text-[#8A8E88]"}
                   />
                   <span>{item.label}</span>
                   {item.id === "groceries" && groceryCount > 0 && (
                     <span
-                      className={`text-[11px] tabular-nums px-1.5 py-0.2 rounded-[5px] ${
+                      className={`inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-[6px] text-[11px] font-semibold leading-none tabular-nums ${
                         isActive
                           ? "bg-[#146C70] text-[#FFFDF9]"
                           : "bg-[#F2ECE1] text-[#545B56]"
@@ -130,11 +129,7 @@ export function AppShell({
             <span className="hidden sm:inline text-[#545B56]">
               تنظیمات سفره
             </span>
-            <AppIcon
-              icon={SlidersHorizontal}
-              size="xs"
-              className="text-[#8A8E88]"
-            />
+            <SofrehSlidersIcon size={15} className="text-[#8A8E88]" />
           </button>
         </div>
       </header>
@@ -152,6 +147,7 @@ export function AppShell({
         <div className="grid grid-cols-3 h-16 px-2">
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
+            const Icon = item.Icon;
             return (
               <button
                 key={item.id}
@@ -171,13 +167,12 @@ export function AppShell({
                   />
                 )}
                 <div className="relative">
-                  <AppIcon
-                    icon={item.icon}
-                    size="md"
+                  <Icon
+                    size={19}
                     className={isActive ? "text-[#146C70]" : "text-[#8A8E88]"}
                   />
                   {item.id === "groceries" && groceryCount > 0 && (
-                    <span className="absolute -top-2 -end-3.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#146C70] text-[#FFFDF9] border-2 border-[#FFFDF9] text-[10px] leading-[14px] text-center tabular-nums">
+                    <span className="absolute -top-2 -end-3.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#146C70] text-[#FFFDF9] border-2 border-[#FFFDF9] text-[10px] leading-none tabular-nums">
                       {toPersianDigits(groceryCount)}
                     </span>
                   )}

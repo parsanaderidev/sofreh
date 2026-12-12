@@ -58,7 +58,7 @@ export function GirihBackdrop({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
+      className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] ${className}`}
     >
       <svg
         className="w-full h-full opacity-[0.045] text-[#146C70]"

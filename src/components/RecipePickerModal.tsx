@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Check, Clock, Search } from "lucide-react";
-import { AppIcon } from "@/components/ui/AppIcon";
+import {
+  SofrehCheckIcon,
+  SofrehClockIcon,
+  SofrehSearchIcon,
+} from "@/components/ui/SofrehIcons";
 import { MealIllustration } from "@/components/ui/MealIllustration";
 import { Modal } from "@/components/ui/Modal";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
@@ -77,9 +80,8 @@ export function RecipePickerModal({
     >
       <div className="space-y-4">
         <div className="relative flex items-center">
-          <AppIcon
-            icon={Search}
-            size="sm"
+          <SofrehSearchIcon
+            size={16}
             className="text-[#8A8E88] absolute start-3 pointer-events-none"
           />
           <input
@@ -147,9 +149,8 @@ export function RecipePickerModal({
                       </span>
                       <span className="mt-0.5 flex items-center gap-2 text-xs text-[#545B56] tabular-nums">
                         <span className="inline-flex items-center gap-1">
-                          <AppIcon
-                            icon={Clock}
-                            size="xs"
+                          <SofrehClockIcon
+                            size={13}
                             className="text-[#8A8E88]"
                           />
                           {formatMinutesFa(
@@ -166,7 +167,7 @@ export function RecipePickerModal({
 
                   {isCurrent && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#146C70] shrink-0">
-                      <AppIcon icon={Check} size="sm" />
+                      <SofrehCheckIcon size={15} />
                       <span>فعلی</span>
                     </span>
                   )}

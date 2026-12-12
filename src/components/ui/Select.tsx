@@ -99,7 +99,7 @@ export function Select<T extends string = string>({
       {open && (
         <div
           role="listbox"
-          className="absolute z-40 mt-1.5 w-full min-w-[180px] bg-[#FFFDF9] border border-[#E5DDD0] rounded-[12px] shadow-[0_14px_34px_-12px_rgba(28,32,30,0.16)] py-1 overflow-hidden"
+          className="absolute z-50 mt-1.5 w-full min-w-[180px] bg-[#FFFDF9] border border-[#E5DDD0] rounded-[12px] shadow-[0_14px_34px_-12px_rgba(28,32,30,0.18)] py-1 overflow-hidden"
         >
           {searchable && (
             <div className="px-2 pb-1.5 pt-1 border-b border-[#E5DDD0]/80">

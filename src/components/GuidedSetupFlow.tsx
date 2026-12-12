@@ -1,9 +1,14 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ArrowRight, Check, Minus, Plus, Search } from "lucide-react";
+import {
+  SofrehArrowRightIcon,
+  SofrehCheckIcon,
+  SofrehMinusIcon,
+  SofrehPlusIcon,
+  SofrehSearchIcon,
+} from "@/components/ui/SofrehIcons";
 import { SofrehLogo } from "@/components/brand/SofrehLogo";
-import { AppIcon } from "@/components/ui/AppIcon";
 import { Button } from "@/components/ui/Button";
 import { IngredientIcon } from "@/components/ui/IngredientIcon";
 import {
@@ -269,7 +274,7 @@ export function GuidedSetupFlow({
                         onClick={() => setAdults((a) => Math.max(1, a - 1))}
                         className="w-8 h-8 rounded-[8px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-center cursor-pointer"
                       >
-                        <AppIcon icon={Minus} size="xs" />
+                        <SofrehMinusIcon size={14} />
                       </button>
                       <span className="text-base font-bold tabular-nums w-6 text-center">
                         {toPersianDigits(adults)}
@@ -279,7 +284,7 @@ export function GuidedSetupFlow({
                         onClick={() => setAdults((a) => Math.min(10, a + 1))}
                         className="w-8 h-8 rounded-[8px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-center cursor-pointer"
                       >
-                        <AppIcon icon={Plus} size="xs" />
+                        <SofrehPlusIcon size={14} />
                       </button>
                     </div>
                   </div>
@@ -295,7 +300,7 @@ export function GuidedSetupFlow({
                         onClick={() => setChildren((c) => Math.max(0, c - 1))}
                         className="w-8 h-8 rounded-[8px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-center cursor-pointer"
                       >
-                        <AppIcon icon={Minus} size="xs" />
+                        <SofrehMinusIcon size={14} />
                       </button>
                       <span className="text-base font-bold tabular-nums w-6 text-center">
                         {toPersianDigits(children)}
@@ -305,7 +310,7 @@ export function GuidedSetupFlow({
                         onClick={() => setChildren((c) => Math.min(8, c + 1))}
                         className="w-8 h-8 rounded-[8px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-center cursor-pointer"
                       >
-                        <AppIcon icon={Plus} size="xs" />
+                        <SofrehPlusIcon size={14} />
                       </button>
                     </div>
                   </div>
@@ -341,9 +346,8 @@ export function GuidedSetupFlow({
                           {MEAL_SLOT_LABELS_FA[s]}
                         </span>
                         {active && (
-                          <AppIcon
-                            icon={Check}
-                            size="sm"
+                          <SofrehCheckIcon
+                            size={16}
                             className="text-[#146C70]"
                           />
                         )}
@@ -490,9 +494,8 @@ export function GuidedSetupFlow({
                   </p>
                 </div>
                 <div className="relative flex items-center">
-                  <AppIcon
-                    icon={Search}
-                    size="sm"
+                  <SofrehSearchIcon
+                    size={16}
                     className="text-[#8A8E88] absolute start-3 pointer-events-none"
                   />
                   <input
@@ -698,7 +701,7 @@ export function GuidedSetupFlow({
                 size="lg"
                 onClick={() => setStep((s) => Math.max(1, s - 1))}
               >
-                <AppIcon icon={ArrowRight} size="sm" />
+                <SofrehArrowRightIcon size={16} />
                 <span>مرحله قبل</span>
               </Button>
             ) : (

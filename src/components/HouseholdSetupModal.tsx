@@ -1,8 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { Minus, Plus, RotateCcw, Sparkles } from "lucide-react";
-import { AppIcon } from "@/components/ui/AppIcon";
+import {
+  SofrehMinusIcon,
+  SofrehPlusIcon,
+  SofrehRotateIcon,
+  SofrehShamsehIcon,
+} from "@/components/ui/SofrehIcons";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { formatToman, toPersianDigits } from "@/lib/format";
@@ -162,7 +166,7 @@ export function HouseholdSetupModal({
                     onClick={() => setAdults((a) => Math.max(1, a - 1))}
                     className="w-7 h-7 rounded-[7px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-center cursor-pointer"
                   >
-                    <AppIcon icon={Minus} size="xs" />
+                    <SofrehMinusIcon size={13} />
                   </button>
                   <span className="text-sm font-bold tabular-nums w-5 text-center">
                     {toPersianDigits(adults)}
@@ -172,7 +176,7 @@ export function HouseholdSetupModal({
                     onClick={() => setAdults((a) => Math.min(10, a + 1))}
                     className="w-7 h-7 rounded-[7px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-center cursor-pointer"
                   >
-                    <AppIcon icon={Plus} size="xs" />
+                    <SofrehPlusIcon size={13} />
                   </button>
                 </div>
               </div>
@@ -187,7 +191,7 @@ export function HouseholdSetupModal({
                     onClick={() => setChildren((c) => Math.max(0, c - 1))}
                     className="w-7 h-7 rounded-[7px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-center cursor-pointer"
                   >
-                    <AppIcon icon={Minus} size="xs" />
+                    <SofrehMinusIcon size={13} />
                   </button>
                   <span className="text-sm font-bold tabular-nums w-5 text-center">
                     {toPersianDigits(children)}
@@ -197,7 +201,7 @@ export function HouseholdSetupModal({
                     onClick={() => setChildren((c) => Math.min(8, c + 1))}
                     className="w-7 h-7 rounded-[7px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-center cursor-pointer"
                   >
-                    <AppIcon icon={Plus} size="xs" />
+                    <SofrehPlusIcon size={13} />
                   </button>
                 </div>
               </div>
@@ -380,7 +384,7 @@ export function HouseholdSetupModal({
               onClose();
             }}
           >
-            <AppIcon icon={RotateCcw} size="xs" />
+            <SofrehRotateIcon size={14} />
             <span>برنامه نمونه</span>
           </Button>
           <div className="flex items-center gap-2">
@@ -396,7 +400,7 @@ export function HouseholdSetupModal({
               size="md"
               onClick={() => handleSave(true)}
             >
-              <AppIcon icon={Sparkles} size="sm" />
+              <SofrehShamsehIcon size={16} />
               <span>ذخیره و چیدمان مجدد</span>
             </Button>
           </div>

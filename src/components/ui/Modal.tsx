@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { X } from "lucide-react";
+import { SofrehCloseIcon } from "@/components/ui/SofrehIcons";
 
 interface ModalProps {
   open: boolean;
@@ -61,7 +61,7 @@ export function Modal({
             aria-label="بستن"
             className="p-1.5 rounded-[8px] text-[#8A8E88] hover:text-[#1C201E] hover:bg-[#F2ECE1] transition-colors cursor-pointer"
           >
-            <X strokeWidth={1.65} className="w-4 h-4" />
+            <SofrehCloseIcon size={16} />
           </button>
         </div>
         <div className="overflow-y-auto p-5">{children}</div>

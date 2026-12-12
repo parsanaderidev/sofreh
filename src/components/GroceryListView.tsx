@@ -2,15 +2,14 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  Check,
-  Copy,
-  EyeOff,
-  Pencil,
-  Plus,
-  ShoppingBasket,
-  Trash2,
-} from "lucide-react";
-import { AppIcon } from "@/components/ui/AppIcon";
+  SofrehBasketIcon,
+  SofrehCheckIcon,
+  SofrehCopyIcon,
+  SofrehEditIcon,
+  SofrehEyeOffIcon,
+  SofrehPlusIcon,
+  SofrehTrashIcon,
+} from "@/components/ui/SofrehIcons";
 import { Button } from "@/components/ui/Button";
 import { IngredientIcon } from "@/components/ui/IngredientIcon";
 import {
@@ -163,7 +162,7 @@ export function GroceryListView({
   return (
     <div className="space-y-7">
       {/* Section 1: Market Ledger Header Band */}
-      <section className="relative overflow-hidden rounded-[16px] bg-[#F2ECE1] border border-[#E5DDD0] p-5 sm:p-7">
+      <section className="relative rounded-[16px] bg-[#F2ECE1] border border-[#E5DDD0] p-5 sm:p-7">
         <GirihBackdrop />
         <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -194,7 +193,7 @@ export function GroceryListView({
                     : "bg-[#FFFDF9] border-[#E5DDD0] text-[#545B56] hover:border-[#146C70]/50"
                 }`}
               >
-                <AppIcon icon={EyeOff} size="xs" />
+                <SofrehEyeOffIcon size={14} />
                 <span>مخفی‌کردن اقلام خانه</span>
               </button>
             )}
@@ -204,7 +203,7 @@ export function GroceryListView({
               onClick={handleCopy}
               disabled={visibleItems.length === 0}
             >
-              <AppIcon icon={Copy} size="sm" />
+              <SofrehCopyIcon size={15} />
               <span>کپی فهرست</span>
             </Button>
           </div>
@@ -289,7 +288,7 @@ export function GroceryListView({
 
         <div className="col-span-1 sm:col-span-2">
           <Button type="submit" variant="primary" size="md" className="w-full">
-            <AppIcon icon={Plus} size="sm" />
+            <SofrehPlusIcon size={15} />
             <span>افزودن</span>
           </Button>
         </div>
@@ -299,7 +298,7 @@ export function GroceryListView({
       {grouped.length === 0 ? (
         <div className="py-16 text-center space-y-3 rounded-[16px] bg-[#FFFDF9] border border-[#E5DDD0]">
           <div className="w-12 h-12 mx-auto rounded-[12px] bg-[#F2ECE1] flex items-center justify-center text-[#146C70]">
-            <AppIcon icon={ShoppingBasket} size="lg" />
+            <SofrehBasketIcon size={22} />
           </div>
           <p className="text-sm font-bold text-[#1C201E]">
             فهرست خرید خالی است
@@ -359,9 +358,7 @@ export function GroceryListView({
                               : "bg-[#F9F6F0] border-[#D4C9B6] hover:border-[#146C70]"
                           }`}
                         >
-                          {item.checked && (
-                            <Check strokeWidth={2.2} className="w-3 h-3" />
-                          )}
+                          {item.checked && <SofrehCheckIcon size={12} />}
                         </button>
 
                         <IngredientIcon
@@ -424,7 +421,7 @@ export function GroceryListView({
                                 aria-label={`ویرایش قیمت ${item.nameFa}`}
                                 className="p-1.5 rounded-[7px] text-[#8A8E88] hover:text-[#146C70] hover:bg-[#F2ECE1] transition-colors cursor-pointer"
                               >
-                                <AppIcon icon={Pencil} size="xs" />
+                                <SofrehEditIcon size={14} />
                               </button>
                             )}
                             {item.manualId && (
@@ -434,7 +431,7 @@ export function GroceryListView({
                                 aria-label={`حذف ${item.nameFa}`}
                                 className="p-1.5 rounded-[7px] text-[#8A8E88] hover:text-[#B85A3A] hover:bg-[#F7ECE7] transition-colors cursor-pointer"
                               >
-                                <AppIcon icon={Trash2} size="xs" />
+                                <SofrehTrashIcon size={14} />
                               </button>
                             )}
                           </>
