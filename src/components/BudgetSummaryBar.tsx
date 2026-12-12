@@ -26,67 +26,58 @@ export function BudgetSummaryBar({
 
   return (
     <section
-      aria-label="خلاصه بودجه هفتگی"
-      className="border-b border-[#E5DDD0] pb-5"
+      aria-label="تراز بودجه هفتگی"
+      className="rounded-[12px] bg-[#FFFDF9] border border-[#E5DDD0] p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
-        <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
-          <div>
-            <span className="block text-[11px] font-medium text-[#545B56]">
-              برآورد خرید این هفته
-            </span>
-            <div className="mt-0.5 flex items-baseline gap-1.5">
-              <span className="text-lg sm:text-xl font-bold text-[#1C201E] tabular-nums">
-                {formatToman(estimatedCostToman)}
-              </span>
-              <span className="text-[11px] text-[#8A8E88]">
-                (تقریبی · {toPersianDigits(plannedMealsCount)} وعده)
-              </span>
-            </div>
-          </div>
-
-          <div>
-            <span className="block text-[11px] font-medium text-[#545B56]">
-              بودجه هفتگی
-            </span>
-            <div className="mt-0.5 flex items-baseline gap-2">
-              <span className="text-base font-semibold text-[#1C201E] tabular-nums">
-                {formatToman(weeklyBudgetToman)}
-              </span>
-              {onEditBudget && (
-                <button
-                  type="button"
-                  onClick={onEditBudget}
-                  className="text-[11px] font-medium text-[#146C70] hover:underline cursor-pointer"
-                >
-                  ویرایش
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="text-start sm:text-end">
-          <span
-            className={`text-xs font-semibold tabular-nums ${
-              isOverBudget ? "text-[#B85A3A]" : "text-[#146C70]"
-            }`}
-          >
-            {isOverBudget
-              ? `${formatToman(Math.abs(remainingToman))} بیش از بودجه`
-              : `${formatToman(remainingToman)} مانده از بودجه`}
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <span className="text-[11px] font-medium text-[#545B56]">
+            برآورد هزینهٔ هفته ({toPersianDigits(plannedMealsCount)} وعده)
           </span>
+          <div className="mt-0.5 text-xl sm:text-[22px] font-bold text-[#1C201E] tabular-nums">
+            {formatToman(estimatedCostToman)}
+          </div>
         </div>
+
+        <span
+          className={`px-2.5 py-1 rounded-[6px] text-[11px] font-semibold tabular-nums ${
+            isOverBudget
+              ? "bg-[#F7ECE7] text-[#B85A3A]"
+              : "bg-[#E7F2F2] text-[#0F5558]"
+          }`}
+        >
+          {isOverBudget
+            ? `${formatToman(Math.abs(remainingToman))} مازاد`
+            : `${formatToman(remainingToman)} مانده`}
+        </span>
       </div>
 
-      {/* Minimal 3px hairline progress bar */}
-      <div className="mt-3 h-[3px] w-full bg-[#E5DDD0] rounded-full overflow-hidden">
+      {/* Progress Track */}
+      <div className="mt-3.5 h-1.5 w-full bg-[#F2ECE1] rounded-full overflow-hidden">
         <div
-          className={`h-full transition-all duration-300 ${
+          className={`h-full rounded-full transition-all duration-300 ${
             isOverBudget ? "bg-[#B85A3A]" : "bg-[#146C70]"
           }`}
           style={{ width: `${progressWidth}%` }}
         />
+      </div>
+
+      <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#545B56]">
+        <span className="tabular-nums">
+          سقف بودجه:{" "}
+          <strong className="text-[#1C201E] font-semibold">
+            {formatToman(weeklyBudgetToman)}
+          </strong>
+        </span>
+        {onEditBudget && (
+          <button
+            type="button"
+            onClick={onEditBudget}
+            className="font-semibold text-[#146C70] hover:underline cursor-pointer"
+          >
+            تنظیم بودجه
+          </button>
+        )}
       </div>
     </section>
   );

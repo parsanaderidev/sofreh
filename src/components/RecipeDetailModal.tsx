@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { IngredientIcon } from "@/components/ui/IngredientIcon";
 import { MealIllustration } from "@/components/ui/MealIllustration";
 import { Modal } from "@/components/ui/Modal";
+import { ShamsehDivider } from "@/components/ui/PersianOrnaments";
 import { Select } from "@/components/ui/Select";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import { calculateRecipeCost } from "@/lib/budget";
@@ -83,8 +84,8 @@ export function RecipeDetailModal({
       maxWidthClass="max-w-2xl"
     >
       <div className="space-y-6">
-        {/* Hero */}
-        <div className="flex flex-col sm:flex-row items-center gap-5 pb-5 border-b border-[#E5DDD0]">
+        {/* Warm Sand Editorial Hero */}
+        <div className="rounded-[12px] bg-[#F2ECE1]/70 border border-[#E5DDD0] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-5">
           <MealIllustration
             src={recipe.image}
             fallbackKey={recipe.illustrationKey}
@@ -121,7 +122,7 @@ export function RecipeDetailModal({
         </div>
 
         {/* Servings Stepper */}
-        <div className="flex items-center justify-between bg-[#F2ECE1]/70 px-4 py-2.5 rounded-[10px]">
+        <div className="flex items-center justify-between bg-[#F9F6F0] border border-[#E5DDD0] px-4 py-2.5 rounded-[10px]">
           <span className="text-xs font-semibold text-[#1C201E]">
             تعداد نفرات
           </span>
@@ -150,9 +151,7 @@ export function RecipeDetailModal({
 
         {/* Ingredients */}
         <div>
-          <h3 className="text-sm font-bold text-[#1C201E] mb-3">
-            مواد لازم
-          </h3>
+          <ShamsehDivider label="مواد لازم" className="mb-3" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 divide-y divide-[#E5DDD0]/70 sm:divide-y-0 sm:gap-y-2">
             {recipe.ingredients.map((item) => {
               const catalog = INGREDIENT_CATALOG_MAP.get(item.ingredientId);
@@ -185,16 +184,14 @@ export function RecipeDetailModal({
 
         {/* Steps */}
         <div>
-          <h3 className="text-sm font-bold text-[#1C201E] mb-3">
-            مراحل پخت
-          </h3>
-          <ol className="space-y-2.5">
+          <ShamsehDivider label="مراحل پخت" className="mb-3" />
+          <ol className="space-y-3">
             {recipe.preparationStepsFa.map((step, index) => (
               <li
                 key={index}
                 className="flex items-start gap-3 text-[13px] text-[#1C201E] leading-6"
               >
-                <span className="w-5 h-5 rounded-[6px] bg-[#E7F2F2] text-[#146C70] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                <span className="w-6 h-6 rounded-[7px] bg-[#146C70] text-[#FFFDF9] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
                   {toPersianDigits(index + 1)}
                 </span>
                 <span>{step}</span>

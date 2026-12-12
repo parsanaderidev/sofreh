@@ -13,6 +13,10 @@ import {
 import { AppIcon } from "@/components/ui/AppIcon";
 import { Button } from "@/components/ui/Button";
 import { IngredientIcon } from "@/components/ui/IngredientIcon";
+import {
+  GirihBackdrop,
+  ShamsehDivider,
+} from "@/components/ui/PersianOrnaments";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import {
@@ -151,81 +155,89 @@ export function GroceryListView({
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
     } catch {
-      // Clipboard may be restricted; still notify caller
+      // Clipboard may be restricted
     }
     onCopyList();
   };
 
   return (
     <div className="space-y-7">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-[26px] font-bold text-[#1C201E] tracking-tight">
-            فهرست خرید هفته
-          </h1>
-          <p className="mt-1 text-[13px] text-[#545B56] tabular-nums">
-            {toPersianDigits(remainingCount)} قلم باقی‌مانده از{" "}
-            {toPersianDigits(visibleItems.length)} قلم · برآورد:{" "}
-            <span className="font-semibold text-[#1C201E]">
-              {formatToman(estimatedTotal)}
+      {/* Section 1: Market Ledger Header Band */}
+      <section className="relative overflow-hidden rounded-[16px] bg-[#F2ECE1] border border-[#E5DDD0] p-5 sm:p-7">
+        <GirihBackdrop />
+        <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#B85A3A]">
+              <span className="w-1.5 h-1.5 rotate-45 bg-[#B85A3A]" />
+              <span>خرید هفتگی بازار و تره‌بار</span>
             </span>
-          </p>
-        </div>
+            <h1 className="mt-1 text-2xl sm:text-[28px] font-bold text-[#1C201E] tracking-tight">
+              فهرست خرید هفته
+            </h1>
+            <p className="mt-1 text-[13px] text-[#545B56] tabular-nums">
+              {toPersianDigits(remainingCount)} قلم باقی‌مانده از{" "}
+              {toPersianDigits(visibleItems.length)} قلم · برآورد:{" "}
+              <strong className="text-[#1C201E]">
+                {formatToman(estimatedTotal)}
+              </strong>
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {pantryStaples.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setHidePantry((p) => !p)}
-              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] border text-xs font-medium transition-colors cursor-pointer ${
-                hidePantry
-                  ? "bg-[#E7F2F2] border-[#146C70] text-[#0F5558]"
-                  : "bg-[#FFFDF9] border-[#E5DDD0] text-[#545B56] hover:border-[#D4C9B6]"
-              }`}
+          <div className="flex flex-wrap items-center gap-2">
+            {pantryStaples.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setHidePantry((p) => !p)}
+                className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] border text-xs font-medium transition-colors cursor-pointer ${
+                  hidePantry
+                    ? "bg-[#146C70] border-[#146C70] text-[#FFFDF9]"
+                    : "bg-[#FFFDF9] border-[#E5DDD0] text-[#545B56] hover:border-[#146C70]/50"
+                }`}
+              >
+                <AppIcon icon={EyeOff} size="xs" />
+                <span>مخفی‌کردن اقلام خانه</span>
+              </button>
+            )}
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={handleCopy}
+              disabled={visibleItems.length === 0}
             >
-              <AppIcon icon={EyeOff} size="xs" />
-              <span>مخفی‌کردن اقلام خانه</span>
-            </button>
-          )}
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={handleCopy}
-            disabled={visibleItems.length === 0}
-          >
-            <AppIcon icon={Copy} size="sm" />
-            <span>کپی فهرست</span>
-          </Button>
+              <AppIcon icon={Copy} size="sm" />
+              <span>کپی فهرست</span>
+            </Button>
+          </div>
         </div>
-      </div>
 
-      {/* Subtle Budget Line */}
-      <div className="border-b border-[#E5DDD0] pb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="text-[#545B56]">
-          بودجهٔ هفتگی:{" "}
-          <strong className="text-[#1C201E] tabular-nums">
-            {formatToman(budgetSummary.weeklyBudgetToman)}
-          </strong>
-        </span>
-        <span
-          className={`font-semibold tabular-nums ${
-            budgetSummary.isOverBudget ? "text-[#B85A3A]" : "text-[#146C70]"
-          }`}
-        >
-          {budgetSummary.isOverBudget
-            ? `${formatToman(Math.abs(budgetSummary.remainingToman))} بیش از بودجه`
-            : `${formatToman(budgetSummary.remainingToman)} مانده از بودجه`}
-        </span>
-      </div>
+        <div className="relative mt-4 pt-3 border-t border-[#E5DDD0] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-[#545B56]">
+            بودجهٔ هفتگی:{" "}
+            <strong className="text-[#1C201E] tabular-nums">
+              {formatToman(budgetSummary.weeklyBudgetToman)}
+            </strong>
+          </span>
+          <span
+            className={`px-2.5 py-1 rounded-[6px] font-semibold tabular-nums ${
+              budgetSummary.isOverBudget
+                ? "bg-[#F7ECE7] text-[#B85A3A]"
+                : "bg-[#FFFDF9] text-[#146C70]"
+            }`}
+          >
+            {budgetSummary.isOverBudget
+              ? `${formatToman(Math.abs(budgetSummary.remainingToman))} بیش از بودجه`
+              : `${formatToman(budgetSummary.remainingToman)} مانده از بودجه`}
+          </span>
+        </div>
+      </section>
 
-      {/* Add Manual Item */}
+      {/* Section 2: Add Manual Item */}
       <form
         onSubmit={handleAddManual}
-        className="p-4 rounded-[12px] bg-[#F2ECE1]/60 border border-[#E5DDD0] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
+        className="p-4 rounded-[14px] bg-[#FFFDF9] border border-[#E5DDD0] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
       >
         <div className="sm:col-span-4">
-          <label className="block text-[11px] font-medium text-[#545B56] mb-1">
+          <label className="block text-[11px] font-semibold text-[#545B56] mb-1">
             افزودن قلم دستی
           </label>
           <input
@@ -233,12 +245,12 @@ export function GroceryListView({
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="مثلاً نان سنگک یا چای..."
-            className="w-full h-9 px-3 rounded-[10px] bg-[#FFFDF9] border border-[#E5DDD0] text-[13px] text-[#1C201E] placeholder:text-[#8A8E88] focus:outline-none focus:border-[#146C70]"
+            className="w-full h-9 px-3 rounded-[10px] bg-[#F9F6F0] border border-[#E5DDD0] text-[13px] text-[#1C201E] placeholder:text-[#8A8E88] focus:outline-none focus:border-[#146C70]"
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label className="block text-[11px] font-medium text-[#545B56] mb-1">
+          <label className="block text-[11px] font-semibold text-[#545B56] mb-1">
             مقدار
           </label>
           <input
@@ -247,12 +259,12 @@ export function GroceryListView({
             step="0.1"
             value={newQty}
             onChange={(e) => setNewQty(e.target.value)}
-            className="w-full h-9 px-3 rounded-[10px] bg-[#FFFDF9] border border-[#E5DDD0] text-[13px] text-[#1C201E] tabular-nums focus:outline-none focus:border-[#146C70]"
+            className="w-full h-9 px-3 rounded-[10px] bg-[#F9F6F0] border border-[#E5DDD0] text-[13px] text-[#1C201E] tabular-nums focus:outline-none focus:border-[#146C70]"
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label className="block text-[11px] font-medium text-[#545B56] mb-1">
+          <label className="block text-[11px] font-semibold text-[#545B56] mb-1">
             واحد
           </label>
           <Select<MeasurementUnit>
@@ -264,7 +276,7 @@ export function GroceryListView({
         </div>
 
         <div className="sm:col-span-2">
-          <label className="block text-[11px] font-medium text-[#545B56] mb-1">
+          <label className="block text-[11px] font-semibold text-[#545B56] mb-1">
             دسته
           </label>
           <Select<IngredientCategory>
@@ -283,13 +295,13 @@ export function GroceryListView({
         </div>
       </form>
 
-      {/* Empty State */}
+      {/* Section 3: Empty State or Grouped Market Ledger */}
       {grouped.length === 0 ? (
-        <div className="py-16 text-center space-y-3 border-t border-[#E5DDD0]">
+        <div className="py-16 text-center space-y-3 rounded-[16px] bg-[#FFFDF9] border border-[#E5DDD0]">
           <div className="w-12 h-12 mx-auto rounded-[12px] bg-[#F2ECE1] flex items-center justify-center text-[#146C70]">
             <AppIcon icon={ShoppingBasket} size="lg" />
           </div>
-          <p className="text-sm font-semibold text-[#1C201E]">
+          <p className="text-sm font-bold text-[#1C201E]">
             فهرست خرید خالی است
           </p>
           <p className="text-xs text-[#545B56]">
@@ -300,19 +312,25 @@ export function GroceryListView({
           </Button>
         </div>
       ) : (
-        <div className="space-y-7">
+        <div className="space-y-6">
           {grouped.map(([cat, catItems]) => (
-            <section key={cat} aria-label={INGREDIENT_CATEGORY_LABELS_FA[cat]}>
-              <div className="flex items-center justify-between pb-2 border-b border-[#E5DDD0]">
-                <h2 className="text-sm font-bold text-[#1C201E]">
-                  {INGREDIENT_CATEGORY_LABELS_FA[cat]}
+            <section
+              key={cat}
+              aria-label={INGREDIENT_CATEGORY_LABELS_FA[cat]}
+              className="rounded-[14px] bg-[#FFFDF9] border border-[#E5DDD0] p-4 sm:p-5"
+            >
+              <div className="flex items-center justify-between pb-2">
+                <h2 className="text-sm font-bold text-[#1C201E] flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rotate-45 bg-[#146C70]" />
+                  <span>{INGREDIENT_CATEGORY_LABELS_FA[cat]}</span>
                 </h2>
                 <span className="text-[11px] text-[#8A8E88] tabular-nums">
                   {toPersianDigits(catItems.length)} قلم
                 </span>
               </div>
+              <ShamsehDivider className="mb-1" />
 
-              <div className="divide-y divide-[#E5DDD0]/80">
+              <div className="divide-y divide-[#E5DDD0]/75">
                 {catItems.map((item) => {
                   const catalog = item.ingredientId
                     ? INGREDIENT_CATALOG_MAP.get(item.ingredientId)
@@ -326,8 +344,8 @@ export function GroceryListView({
                   return (
                     <div
                       key={item.key}
-                      className={`py-3 flex items-center justify-between gap-3 transition-opacity ${
-                        item.checked ? "opacity-55" : ""
+                      className={`py-3 last:pb-1 flex items-center justify-between gap-3 transition-opacity ${
+                        item.checked ? "opacity-50" : ""
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -338,7 +356,7 @@ export function GroceryListView({
                           className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                             item.checked
                               ? "bg-[#146C70] border-[#146C70] text-[#FFFDF9]"
-                              : "bg-[#FFFDF9] border-[#D4C9B6] hover:border-[#146C70]"
+                              : "bg-[#F9F6F0] border-[#D4C9B6] hover:border-[#146C70]"
                           }`}
                         >
                           {item.checked && (
@@ -382,7 +400,7 @@ export function GroceryListView({
                               type="number"
                               value={priceDraft}
                               onChange={(e) => setPriceDraft(e.target.value)}
-                              className="w-24 h-7 px-2 text-xs rounded-[6px] bg-[#FFFDF9] border border-[#146C70] tabular-nums focus:outline-none"
+                              className="w-24 h-7 px-2 text-xs rounded-[6px] bg-[#F9F6F0] border border-[#146C70] tabular-nums focus:outline-none"
                               autoFocus
                             />
                             <Button type="submit" size="sm" variant="primary">

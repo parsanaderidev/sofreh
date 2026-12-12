@@ -45,8 +45,8 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className="min-h-screen flex flex-col bg-[#F9F6F0] text-[#1C201E]">
-      {/* Editorial Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#F9F6F0]/92 backdrop-blur-md border-b border-[#E5DDD0]">
+      {/* Architectural Turquoise Top Accent + Editorial Header */}
+      <header className="sticky top-0 z-30 border-t-[3px] border-t-[#146C70] bg-[#F9F6F0]/94 backdrop-blur-md border-b border-[#E5DDD0]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           {/* Brand Lockup */}
           <button
@@ -55,13 +55,13 @@ export function AppShell({
             className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#146C70] rounded-[8px]"
             aria-label="سفره — صفحه اصلی"
           >
-            <SofrehLogo size={28} showWordmark showTagline={false} />
+            <SofrehLogo size={29} showWordmark showTagline={false} />
           </button>
 
-          {/* Desktop Navigation */}
+          {/* Desktop Navigation with Geometric Active Marker */}
           <nav
             aria-label="ناوبری اصلی"
-            className="hidden md:flex items-center gap-1"
+            className="hidden md:flex items-center gap-2 h-full"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
@@ -71,10 +71,10 @@ export function AppShell({
                   type="button"
                   onClick={() => onTabChange(item.id)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative flex items-center gap-2 px-3.5 py-2 rounded-[10px] text-[13px] transition-colors cursor-pointer ${
+                  className={`relative h-full flex items-center gap-2 px-3.5 text-[13px] transition-colors cursor-pointer ${
                     isActive
-                      ? "bg-[#E7F2F2] text-[#0F5558] font-semibold"
-                      : "text-[#545B56] hover:text-[#1C201E] hover:bg-[#F2ECE1]/70 font-medium"
+                      ? "text-[#146C70] font-bold"
+                      : "text-[#545B56] hover:text-[#1C201E] font-medium"
                   }`}
                 >
                   <AppIcon
@@ -94,6 +94,14 @@ export function AppShell({
                       {toPersianDigits(groceryCount)}
                     </span>
                   )}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 inset-x-3 h-[2.5px] bg-[#146C70] rounded-t-full flex justify-center"
+                    >
+                      <span className="w-1.5 h-1.5 rotate-45 bg-[#B85A3A] -mt-[2px]" />
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -103,20 +111,25 @@ export function AppShell({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="inline-flex items-center gap-2 h-9 px-3 rounded-[10px] bg-[#FFFDF9] border border-[#E5DDD0] hover:border-[#D4C9B6] hover:bg-[#F2ECE1]/60 transition-colors text-xs text-[#1C201E] cursor-pointer"
+            className="inline-flex items-center gap-2 h-9 px-3 rounded-[10px] bg-[#FFFDF9] border border-[#E5DDD0] hover:border-[#146C70]/50 hover:bg-[#F2ECE1]/60 transition-colors text-xs text-[#1C201E] cursor-pointer"
           >
             <span
-              className={`w-2 h-2 rounded-full shrink-0 ${
+              className={`w-2 h-2 rotate-45 shrink-0 ${
                 budgetSummary.isOverBudget ? "bg-[#B85A3A]" : "bg-[#146C70]"
               }`}
             />
-            <span className="font-medium tabular-nums">
+            <span className="font-semibold tabular-nums">
               {toPersianDigits(membersCount)} نفر
             </span>
-            <span className="hidden sm:inline text-[#D4C9B6]" aria-hidden="true">
+            <span
+              className="hidden sm:inline text-[#D4C9B6]"
+              aria-hidden="true"
+            >
               |
             </span>
-            <span className="hidden sm:inline text-[#545B56]">تنظیمات سفره</span>
+            <span className="hidden sm:inline text-[#545B56]">
+              تنظیمات سفره
+            </span>
             <AppIcon
               icon={SlidersHorizontal}
               size="xs"
@@ -127,14 +140,14 @@ export function AppShell({
       </header>
 
       {/* Main Content Canvas */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-24 md:pb-14">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-24 md:pb-16">
         {children}
       </main>
 
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="ناوبری موبایل"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9]/95 backdrop-blur-md border-t border-[#E5DDD0]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9]/96 backdrop-blur-md border-t border-[#E5DDD0]"
       >
         <div className="grid grid-cols-3 h-16 px-2">
           {NAV_ITEMS.map((item) => {
@@ -145,12 +158,18 @@ export function AppShell({
                 type="button"
                 onClick={() => onTabChange(item.id)}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-1 text-[11px] transition-colors cursor-pointer ${
+                className={`relative flex flex-col items-center justify-center gap-1 text-[11px] transition-colors cursor-pointer ${
                   isActive
-                    ? "text-[#146C70] font-semibold"
+                    ? "text-[#146C70] font-bold"
                     : "text-[#545B56] font-medium"
                 }`}
               >
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 w-8 h-[2.5px] bg-[#146C70] rounded-b-full"
+                  />
+                )}
                 <div className="relative">
                   <AppIcon
                     icon={item.icon}

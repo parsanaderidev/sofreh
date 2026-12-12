@@ -31,6 +31,11 @@
   --text-muted: var(--ink-secondary);
 }
 
+.sofreh-paper-shadow {
+  box-shadow: 0 12px 32px -22px rgba(28, 32, 30, 0.16),
+    0 2px 8px -4px rgba(28, 32, 30, 0.05);
+}
+
 @layer base {
   html {
     direction: rtl;
