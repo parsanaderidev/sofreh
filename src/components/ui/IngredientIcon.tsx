@@ -100,10 +100,10 @@ interface IngredientIconProps {
 }
 
 const sizeClasses = {
-  xs: "w-6 h-6 p-0.5 rounded-md",
-  sm: "w-8 h-8 p-1 rounded-lg",
-  md: "w-10 h-10 p-1.5 rounded-xl",
-  lg: "w-12 h-12 p-2 rounded-xl",
+  xs: "w-6 h-6",
+  sm: "w-8 h-8",
+  md: "w-10 h-10",
+  lg: "w-12 h-12",
 };
 
 export function IngredientIcon({
@@ -122,7 +122,7 @@ export function IngredientIcon({
 
   return (
     <span
-      className={`inline-flex items-center justify-center bg-[#f3ede3]/75 shrink-0 select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center shrink-0 select-none ${sizeClasses[size]} ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

@@ -10,9 +10,11 @@ import {
   ShoppingBasket,
   Trash2,
 } from "lucide-react";
+import { AppIcon } from "@/components/ui/AppIcon";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { IngredientIcon } from "@/components/ui/IngredientIcon";
+import { Select, type SelectOption } from "@/components/ui/Select";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import {
   calculateGroceryTotal,
@@ -53,6 +55,17 @@ const MANUAL_UNITS: MeasurementUnit[] = [
   "milliliter",
   "bunch",
 ];
+
+const CATEGORY_OPTIONS: SelectOption<IngredientCategory>[] =
+  INGREDIENT_CATEGORY_ORDER.map((cat) => ({
+    value: cat,
+    label: INGREDIENT_CATEGORY_LABELS_FA[cat],
+  }));
+
+const UNIT_OPTIONS: SelectOption<MeasurementUnit>[] = MANUAL_UNITS.map((u) => ({
+  value: u,
+  label: UNIT_LABELS_FA[u],
+}));
 
 export function GroceryListView({
   items,
@@ -163,7 +176,9 @@ export function GroceryListView({
             </h1>
             <p className="text-xs sm:text-sm text-[#5c534a] mt-0.5">
               برآورد سبد:{" "}
-              <strong className="text-[#1f1b18]">{formatToman(totalCost)}</strong>{" "}
+              <strong className="text-[#1f1b18]">
+                {formatToman(totalCost)}
+              </strong>{" "}
               <span className="text-[#8c8276]">
                 (بودجه: {formatToman(budgetSummary.weeklyBudgetToman)})
               </span>{" "}
@@ -176,7 +191,7 @@ export function GroceryListView({
                 }
               >
                 {budgetSummary.isOverBudget
-                  ? `مازاد: ${formatToman(Math.abs(budgetSummary.remainingToman))}`
+                  ? `بیشتر از بودجه: ${formatToman(Math.abs(budgetSummary.remainingToman))}`
                   : `مانده: ${formatToman(budgetSummary.remainingToman)}`}
               </span>
             </p>
@@ -185,7 +200,7 @@ export function GroceryListView({
           <div className="flex flex-wrap items-center gap-2">
             {items.length > 0 && (
               <Button variant="secondary" size="sm" onClick={handleCopy}>
-                <Copy className="w-3.5 h-3.5" />
+                <AppIcon icon={Copy} size="sm" />
                 <span>کپی لیست</span>
               </Button>
             )}
@@ -195,7 +210,7 @@ export function GroceryListView({
                 size="sm"
                 onClick={() => setHideChecked((v) => !v)}
               >
-                {hideChecked ? "نمایش همه" : "مخفی‌کردن خریداری‌شده‌ها"}
+                {hideChecked ? "نمایش همه" : "پنهان‌کردن خریده‌شده‌ها"}
               </Button>
             )}
             <Button
@@ -203,7 +218,7 @@ export function GroceryListView({
               size="sm"
               onClick={() => setShowAddForm((v) => !v)}
             >
-              <Plus className="w-4 h-4" />
+              <AppIcon icon={Plus} size="md" />
               <span>افزودن دستی</span>
             </Button>
           </div>
@@ -211,20 +226,20 @@ export function GroceryListView({
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5c534a]">
           <span className="inline-flex items-center gap-1.5">
-            <Info className="w-3.5 h-3.5 text-[#3e6347] shrink-0" />
-            قیمت‌ها تقریبی هستند؛ برای ویرایش نرخ واحد هر قلم روی آیکون مداد بزنید.
+            <AppIcon icon={Info} size="sm" className="text-[#3e6347]" />
+            قیمت‌ها تقریبی است؛ برای تغییر قیمت هر قلم روی مداد کنار آن بزنید.
           </span>
           <span>
             {toPersianDigits(checkedCount)} از {toPersianDigits(items.length)}{" "}
-            قلم خریداری شده
+            قلم خریده شده
           </span>
         </div>
 
-        {/* Manual Item Form */}
+        {/* Manual Item Form (with custom Select) */}
         {showAddForm && (
           <form
             onSubmit={handleAddManualSubmit}
-            className="mt-2 p-4 rounded-2xl bg-[#fffdf9] border border-[#e4ddd0] grid grid-cols-1 sm:grid-cols-5 gap-2.5"
+            className="mt-2 p-4 rounded-xl bg-[#fffdf9] border border-[#e4ddd0] grid grid-cols-1 sm:grid-cols-5 gap-2.5"
           >
             <input
               type="text"
@@ -234,20 +249,12 @@ export function GroceryListView({
               placeholder="نام قلم (مثلاً چای یا دستمال)"
               className="sm:col-span-2 h-9 px-3 rounded-lg border border-[#e4ddd0] bg-[#faf7f2] text-sm focus:outline-none focus:ring-2 focus:ring-[#3e6347] focus:bg-[#fffdf9]"
             />
-            <select
-              aria-label="دسته‌بندی"
+            <Select
               value={manualCategory}
-              onChange={(e) =>
-                setManualCategory(e.target.value as IngredientCategory)
-              }
-              className="h-9 px-2.5 rounded-lg border border-[#e4ddd0] bg-[#fffdf9] text-xs focus:outline-none focus:ring-2 focus:ring-[#3e6347]"
-            >
-              {INGREDIENT_CATEGORY_ORDER.map((cat) => (
-                <option key={cat} value={cat}>
-                  {INGREDIENT_CATEGORY_LABELS_FA[cat]}
-                </option>
-              ))}
-            </select>
+              onChange={setManualCategory}
+              options={CATEGORY_OPTIONS}
+              ariaLabel="دسته‌بندی"
+            />
             <div className="flex gap-1.5">
               <input
                 type="number"
@@ -258,20 +265,13 @@ export function GroceryListView({
                 onChange={(e) => setManualQuantity(e.target.value)}
                 className="w-16 h-9 px-2 rounded-lg border border-[#e4ddd0] bg-[#fffdf9] text-sm text-center focus:outline-none focus:ring-2 focus:ring-[#3e6347]"
               />
-              <select
-                aria-label="واحد"
+              <Select
                 value={manualUnit}
-                onChange={(e) =>
-                  setManualUnit(e.target.value as MeasurementUnit)
-                }
-                className="flex-1 h-9 px-2 rounded-lg border border-[#e4ddd0] bg-[#fffdf9] text-xs focus:outline-none focus:ring-2 focus:ring-[#3e6347]"
-              >
-                {MANUAL_UNITS.map((u) => (
-                  <option key={u} value={u}>
-                    {UNIT_LABELS_FA[u]}
-                  </option>
-                ))}
-              </select>
+                onChange={setManualUnit}
+                options={UNIT_OPTIONS}
+                ariaLabel="واحد"
+                className="flex-1"
+              />
             </div>
             <div className="flex gap-1.5">
               <input
@@ -296,12 +296,16 @@ export function GroceryListView({
       {/* Empty State */}
       {items.length === 0 ? (
         <Card padding="lg" className="text-center py-10">
-          <ShoppingBasket className="w-8 h-8 text-[#8c8276] mx-auto mb-2 opacity-70" />
+          <AppIcon
+            icon={ShoppingBasket}
+            size="lg"
+            className="text-[#8c8276] mx-auto mb-2 opacity-75"
+          />
           <h2 className="text-sm font-bold text-[#1f1b18]">
             لیست خرید شما هنوز خالی است
           </h2>
           <p className="text-xs text-[#5c534a] mt-1 mb-4">
-            با انتخاب غذاها در برنامه هفته، مواد اولیه به‌صورت خودکار اینجا جمع‌آوری می‌شوند.
+            وقتی غذاهای هفته را بچینید، مواد لازم به‌طور خودکار اینجا جمع می‌شوند.
           </p>
           <Button variant="primary" size="sm" onClick={onGoToPlanner}>
             رفتن به برنامه هفته
@@ -310,7 +314,7 @@ export function GroceryListView({
       ) : grouped.length === 0 ? (
         <Card padding="lg" className="text-center">
           <p className="text-sm font-bold text-[#1f1b18]">
-            همه اقلام لیست خریداری شده‌اند
+            همهٔ خریدها انجام شده است
           </p>
           <Button
             variant="secondary"
@@ -365,7 +369,7 @@ export function GroceryListView({
                               : "bg-[#fffdf9] border-[#d3c9b8]"
                           }`}
                         >
-                          {item.checked && <Check className="w-3.5 h-3.5" />}
+                          {item.checked && <AppIcon icon={Check} size="sm" />}
                         </span>
 
                         <IngredientIcon
@@ -393,18 +397,18 @@ export function GroceryListView({
                               )}
                             </span>
                             {item.source === "plan" && item.recipeCount > 1 && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#f3ede3] text-[10px] text-[#5c534a]">
+                              <span className="px-1.5 py-0.5 rounded-md bg-[#f3ede3] text-[10px] text-[#5c534a]">
                                 در {toPersianDigits(item.recipeCount)} غذا
                               </span>
                             )}
                             {item.ingredientId &&
                               pantryStaples.includes(item.ingredientId) && (
-                                <span className="px-1.5 py-0.5 rounded bg-[#e8f0e8] text-[10px] text-[#315039]">
-                                  معمولاً در خانه
+                                <span className="px-1.5 py-0.5 rounded-md bg-[#e8f0e8] text-[10px] text-[#315039]">
+                                  در منزل موجود
                                 </span>
                               )}
                             {item.source === "manual" && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#f7ece2] text-[10px] text-[#b86b35]">
+                              <span className="px-1.5 py-0.5 rounded-md bg-[#f7ece2] text-[10px] text-[#b86b35]">
                                 دستی
                               </span>
                             )}
@@ -481,9 +485,9 @@ export function GroceryListView({
                                   }
                                   title={`ویرایش قیمت واحد (${UNIT_LABELS_FA[catalogItem.defaultUnit]})`}
                                   aria-label={`ویرایش قیمت ${item.nameFa}`}
-                                  className="p-1 rounded text-[#8c8276] hover:text-[#3e6347] hover:bg-[#f3ede3] cursor-pointer"
+                                  className="p-1 rounded-md text-[#8c8276] hover:text-[#3e6347] hover:bg-[#f3ede3] cursor-pointer"
                                 >
-                                  <Pencil className="w-3.5 h-3.5" />
+                                  <AppIcon icon={Pencil} size="sm" />
                                 </button>
                               )}
 
@@ -494,9 +498,9 @@ export function GroceryListView({
                                   onRemoveManualItem(item.manualId!)
                                 }
                                 aria-label={`حذف ${item.nameFa}`}
-                                className="p-1 rounded text-[#8c8276] hover:text-[#9e3b33] hover:bg-[#fbeceb] cursor-pointer"
+                                className="p-1 rounded-md text-[#8c8276] hover:text-[#9e3b33] hover:bg-[#fbeceb] cursor-pointer"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <AppIcon icon={Trash2} size="sm" />
                               </button>
                             )}
                           </>

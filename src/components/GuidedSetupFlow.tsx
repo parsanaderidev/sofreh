@@ -241,7 +241,7 @@ export function GuidedSetupFlow({
           </div>
         </div>
 
-        <div className="bg-white border border-[#e4ddd0] rounded-2xl p-6 sm:p-8">
+        <div className="bg-white border border-[#e4ddd0] rounded-xl p-6 sm:p-8">
           {/* Step 1: Household */}
           {step === 1 && (
             <div className="space-y-6">
@@ -269,7 +269,7 @@ export function GuidedSetupFlow({
                       type="button"
                       onClick={() => setAdultsCount((a) => Math.max(1, a - 1))}
                       aria-label="کاهش بزرگسال"
-                      className="w-9 h-9 rounded-full border border-[#e4ddd0] bg-white hover:bg-[#f3ede3] flex items-center justify-center cursor-pointer"
+                      className="w-9 h-9 rounded-lg border border-[#e4ddd0] bg-white hover:bg-[#f3ede3] flex items-center justify-center cursor-pointer"
                     >
                       <Minus className="w-4 h-4" />
                     </button>
@@ -280,7 +280,7 @@ export function GuidedSetupFlow({
                       type="button"
                       onClick={() => setAdultsCount((a) => Math.min(15, a + 1))}
                       aria-label="افزایش بزرگسال"
-                      className="w-9 h-9 rounded-full border border-[#e4ddd0] bg-white hover:bg-[#f3ede3] flex items-center justify-center cursor-pointer"
+                      className="w-9 h-9 rounded-lg border border-[#e4ddd0] bg-white hover:bg-[#f3ede3] flex items-center justify-center cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -303,7 +303,7 @@ export function GuidedSetupFlow({
                         setChildrenCount((c) => Math.max(0, c - 1))
                       }
                       aria-label="کاهش کودک"
-                      className="w-9 h-9 rounded-full border border-[#e4ddd0] bg-white hover:bg-[#f3ede3] flex items-center justify-center cursor-pointer"
+                      className="w-9 h-9 rounded-lg border border-[#e4ddd0] bg-white hover:bg-[#f3ede3] flex items-center justify-center cursor-pointer"
                     >
                       <Minus className="w-4 h-4" />
                     </button>
@@ -316,7 +316,7 @@ export function GuidedSetupFlow({
                         setChildrenCount((c) => Math.min(15, c + 1))
                       }
                       aria-label="افزایش کودک"
-                      className="w-9 h-9 rounded-full border border-[#e4ddd0] bg-white hover:bg-[#f3ede3] flex items-center justify-center cursor-pointer"
+                      className="w-9 h-9 rounded-lg border border-[#e4ddd0] bg-white hover:bg-[#f3ede3] flex items-center justify-center cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -367,7 +367,7 @@ export function GuidedSetupFlow({
                         )}
                       </span>
                       <span
-                        className={`w-5 h-5 rounded-full border flex items-center justify-center ${
+                        className={`w-5 h-5 rounded-md border flex items-center justify-center ${
                           active
                             ? "bg-[#3e6347] border-[#3e6347] text-white"
                             : "border-[#d3c9b8] bg-white"
@@ -762,7 +762,7 @@ export function GuidedSetupFlow({
                     </span>
                   </div>
                   <span
-                    className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                    className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
                       preferBatchCooking
                         ? "bg-[#3e6347] border-[#3e6347] text-white"
                         : "border-[#d3c9b8] bg-white"

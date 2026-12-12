@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Check, Clock, Search } from "lucide-react";
+import { AppIcon } from "@/components/ui/AppIcon";
 import { MealIllustration } from "@/components/ui/MealIllustration";
 import { Modal } from "@/components/ui/Modal";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
@@ -68,7 +69,6 @@ export function RecipePickerModal({
       return r.nameFa.includes(q) || r.descriptionFa.includes(q);
     });
 
-    // Prioritize recipes suited for the target meal slot
     return [...list].sort((a, b) => {
       const aMatch = a.mealTypes.includes(slot) ? 0 : 1;
       const bMatch = b.mealTypes.includes(slot) ? 0 : 1;
@@ -81,18 +81,22 @@ export function RecipePickerModal({
       open={open}
       onClose={onClose}
       title={`انتخاب غذا برای ${MEAL_SLOT_LABELS_FA[slot]} ${WEEKDAY_LABELS_FA[day]}`}
-      subtitle={`هزینه تخمینی برای ${toPersianDigits(household.membersCount)} نفر (مطابق با تنظیمات شما)`}
+      subtitle={`برآورد هزینه برای ${toPersianDigits(household.membersCount)} نفر (متناسب با تنظیمات سفره)`}
       maxWidthClass="max-w-2xl"
     >
       <div className="space-y-4">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#8c8276] absolute start-3 top-1/2 -translate-y-1/2" />
+          <AppIcon
+            icon={Search}
+            size="md"
+            className="text-[#8c8276] absolute start-3 top-1/2 -translate-y-1/2"
+          />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="جستجوی نام غذا..."
-            className="w-full h-10 ps-9 pe-3 rounded-xl border border-[#e4ddd0] bg-[#faf7f2] text-sm focus:outline-none focus:ring-2 focus:ring-[#3e6347] focus:bg-white"
+            className="w-full h-10 ps-9 pe-3 rounded-lg border border-[#e4ddd0] bg-[#faf7f2] text-sm focus:outline-none focus:ring-2 focus:ring-[#3e6347] focus:bg-[#fffdf9]"
           />
         </div>
 
@@ -104,10 +108,10 @@ export function RecipePickerModal({
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap border transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#1f1b18] text-white border-[#1f1b18]"
-                    : "bg-white text-[#5c534a] border-[#e4ddd0] hover:bg-[#f3ede3]"
+                    ? "bg-[#3e6347] text-[#fffdf9] border-[#3e6347]"
+                    : "bg-[#fffdf9] text-[#5c534a] border-[#e4ddd0] hover:bg-[#f3ede3]"
                 }`}
               >
                 {cat === "all" ? "همه" : RECIPE_CATEGORY_LABELS_FA[cat]}
@@ -118,7 +122,7 @@ export function RecipePickerModal({
 
         {filtered.length === 0 ? (
           <div className="py-10 text-center text-sm text-[#5c534a]">
-            غذایی مطابق با محدودیت‌ها و جستجوی شما پیدا نشد.
+            غذایی با این مشخصات پیدا نشد.
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[52vh] overflow-y-auto pe-1">
@@ -141,7 +145,7 @@ export function RecipePickerModal({
                   className={`flex items-center gap-3 p-3 rounded-xl border text-right transition-colors cursor-pointer ${
                     isSelected
                       ? "border-[#3e6347] bg-[#e8f0e8]/60"
-                      : "border-[#e4ddd0] bg-white hover:bg-[#faf7f2]"
+                      : "border-[#e4ddd0] bg-[#fffdf9] hover:bg-[#faf7f2]"
                   }`}
                 >
                   <MealIllustration
@@ -156,12 +160,16 @@ export function RecipePickerModal({
                         {recipe.nameFa}
                       </span>
                       {isSelected && (
-                        <Check className="w-4 h-4 text-[#3e6347] shrink-0" />
+                        <AppIcon
+                          icon={Check}
+                          size="md"
+                          className="text-[#3e6347]"
+                        />
                       )}
                     </div>
                     <div className="flex items-center gap-2 text-xs text-[#5c534a] mt-1">
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
+                        <AppIcon icon={Clock} size="sm" />
                         {formatMinutesFa(
                           recipe.prepTimeMinutes + recipe.cookTimeMinutes
                         )}

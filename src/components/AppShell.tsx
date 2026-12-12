@@ -6,8 +6,10 @@ import {
   CalendarDays,
   ShoppingBasket,
   SlidersHorizontal,
+  type LucideIcon,
 } from "lucide-react";
 import { SofrehLogo } from "@/components/brand/SofrehLogo";
+import { AppIcon } from "@/components/ui/AppIcon";
 import { toPersianDigits } from "@/lib/format";
 
 export type AppTab = "planner" | "recipes" | "groceries";
@@ -24,7 +26,7 @@ interface AppShellProps {
 const NAV_ITEMS: {
   id: AppTab;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: LucideIcon;
 }[] = [
   { id: "planner", label: "برنامه هفته", icon: CalendarDays },
   { id: "recipes", label: "دستور غذاها", icon: BookOpen },
@@ -48,11 +50,10 @@ export function AppShell({
 
           {/* Desktop Editorial Navigation */}
           <nav
-            aria-label="ناوبری اصلی"
+            aria-label="منوی اصلی"
             className="hidden md:flex items-center gap-6 h-full"
           >
             {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
                 <button
@@ -65,19 +66,21 @@ export function AppShell({
                       : "text-[#5c534a] hover:text-[#1f1b18]"
                   }`}
                 >
-                  <Icon
-                    className={`w-4 h-4 ${
+                  <AppIcon
+                    icon={item.icon}
+                    size="md"
+                    className={
                       isActive ? "text-[#3e6347]" : "text-[#8c8276]"
-                    }`}
+                    }
                   />
                   <span>{item.label}</span>
                   {item.id === "groceries" && groceryCount > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-[11px] font-semibold bg-[#e8f0e8] text-[#315039]">
+                    <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-md text-[11px] font-semibold bg-[#e8f0e8] text-[#315039]">
                       {toPersianDigits(groceryCount)}
                     </span>
                   )}
                   {isActive && (
-                    <span className="absolute bottom-0 inset-x-0 h-[2px] bg-[#3e6347] rounded-t-full" />
+                    <span className="absolute bottom-0 inset-x-0 h-[2px] bg-[#3e6347]" />
                   )}
                 </button>
               );
@@ -88,9 +91,13 @@ export function AppShell({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="inline-flex items-center gap-2 h-9 px-3 rounded-xl border border-[#e4ddd0] bg-[#fffdf9] hover:bg-[#f3ede3] text-xs sm:text-sm font-medium text-[#1f1b18] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-[#e4ddd0] bg-[#fffdf9] hover:bg-[#f3ede3] text-xs sm:text-sm font-medium text-[#1f1b18] transition-colors cursor-pointer"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#3e6347]" />
+            <AppIcon
+              icon={SlidersHorizontal}
+              size="sm"
+              className="text-[#3e6347]"
+            />
             <span className="hidden sm:inline">تنظیمات سفره</span>
             <span className="text-[#8c8276] text-xs">
               · {toPersianDigits(membersCount)} نفر
@@ -106,28 +113,27 @@ export function AppShell({
 
       {/* Mobile Bottom Navigation */}
       <nav
-        aria-label="ناوبری موبایل"
+        aria-label="منوی پایین صفحه"
         className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#fffdf9] border-t border-[#e4ddd0] px-2 py-1.5"
       >
         <div className="grid grid-cols-3 gap-1">
           {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onTabChange(item.id)}
-                className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                className={`relative flex flex-col items-center justify-center py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? "text-[#315039] bg-[#e8f0e8]"
                     : "text-[#5c534a] hover:text-[#1f1b18]"
                 }`}
               >
-                <Icon className="w-5 h-5 mb-0.5" />
+                <AppIcon icon={item.icon} size="lg" className="mb-0.5" />
                 <span>{item.label}</span>
                 {item.id === "groceries" && groceryCount > 0 && (
-                  <span className="absolute top-1 end-3 min-w-4 h-4 px-1 rounded-full text-[10px] font-semibold bg-[#3e6347] text-[#fffdf9] flex items-center justify-center">
+                  <span className="absolute top-1 end-3 min-w-4 h-4 px-1 rounded-md text-[10px] font-semibold bg-[#3e6347] text-[#fffdf9] flex items-center justify-center">
                     {toPersianDigits(groceryCount)}
                   </span>
                 )}

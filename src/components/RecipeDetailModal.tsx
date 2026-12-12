@@ -120,7 +120,6 @@ function RecipeDetailContent({
         fallbackKey={recipe.illustrationKey}
         alt={recipe.nameFa}
         size="hero"
-        className="border border-[#e4ddd0]"
       />
 
       {/* Description & Metadata */}
@@ -130,14 +129,14 @@ function RecipeDetailContent({
         </p>
         <div className="flex flex-wrap items-center gap-2 mt-3">
           <Badge variant="neutral">
-            <Clock className="w-3.5 h-3.5" />
+            <Clock strokeWidth={1.75} className="w-3.5 h-3.5" />
             <span>
-              زمان کل:{" "}
+              زمان آماده‌سازی و پخت:{" "}
               {formatMinutesFa(recipe.prepTimeMinutes + recipe.cookTimeMinutes)}
             </span>
           </Badge>
           <Badge variant="accent">
-            برآورد ({toPersianDigits(servings)} نفر):{" "}
+            هزینهٔ تقریبی ({toPersianDigits(servings)} نفر):{" "}
             {formatToman(estimatedCost)}
           </Badge>
           {recipe.dietaryTags.slice(0, 3).map((tag) => (
@@ -206,8 +205,8 @@ function RecipeDetailContent({
                     {catalogItem.nameFa}
                   </span>
                   {inPantry && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#e8f0e8] text-[#315039]">
-                      در خانه
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#e8f0e8] text-[#315039]">
+                      در منزل موجود
                     </span>
                   )}
                 </div>
@@ -227,7 +226,7 @@ function RecipeDetailContent({
           <ol className="space-y-2.5 text-xs sm:text-sm text-[#5c534a] leading-relaxed">
             {recipe.preparationStepsFa.map((stepText, i) => (
               <li key={i} className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-[#e8f0e8] text-[#315039] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-md bg-[#e8f0e8] text-[#315039] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                   {toPersianDigits(i + 1)}
                 </span>
                 <span>{stepText}</span>

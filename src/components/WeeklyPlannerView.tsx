@@ -117,7 +117,7 @@ export function WeeklyPlannerView({
               سفرهٔ این هفته
             </h1>
             <p className="text-xs sm:text-sm text-[#5c534a] mt-0.5">
-              تنظیم‌شده برای {toPersianDigits(household.membersCount)} نفر سر سفره
+              چیده‌شده برای سفرهٔ {toPersianDigits(household.membersCount)} نفره
             </p>
           </div>
 
@@ -229,7 +229,7 @@ export function WeeklyPlannerView({
               }`}
             >
               {budgetSummary.isOverBudget
-                ? `مازاد: ${formatToman(Math.abs(budgetSummary.remainingToman))}`
+                ? `بیشتر از بودجه: ${formatToman(Math.abs(budgetSummary.remainingToman))}`
                 : `مانده: ${formatToman(budgetSummary.remainingToman)}`}
             </span>
           </div>
@@ -252,7 +252,7 @@ export function WeeklyPlannerView({
 
       {/* Actionable Diagnostics Banner */}
       {showDiagnostics && (
-        <div className="rounded-2xl border border-[#ebd2bd] bg-[#f7ece2] px-4 py-3 text-xs sm:text-sm text-[#7c451e] flex items-start justify-between gap-3">
+        <div className="rounded-xl border border-[#ebd2bd] bg-[#f7ece2] px-4 py-3 text-xs sm:text-sm text-[#7c451e] flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#b86b35]" />
             <div className="space-y-1">
@@ -288,8 +288,8 @@ export function WeeklyPlannerView({
 
       {totalPlannedInWeek === 0 ? (
         /* Single Warm Empty State */
-        <div className="bg-[#fffdf9] border border-[#e4ddd0] rounded-2xl p-8 sm:p-12 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-[#f3ede3] mx-auto mb-4 flex items-center justify-center">
+        <div className="bg-[#fffdf9] border border-[#e4ddd0] rounded-xl p-8 sm:p-12 text-center">
+          <div className="w-16 h-16 rounded-xl bg-[#f3ede3] mx-auto mb-4 flex items-center justify-center">
             <UtensilsCrossed className="w-7 h-7 text-[#3e6347]" />
           </div>
           <h2 className="text-base sm:text-lg font-bold text-[#1f1b18]">
@@ -357,7 +357,7 @@ export function WeeklyPlannerView({
             {/* Primary Column: Active Day's Sofreh (Single Cohesive Sheet with Hairlines) */}
             <section
               aria-label={`برنامه ${WEEKDAY_LABELS_FA[selectedDay]}`}
-              className="lg:col-span-8 bg-[#fffdf9] border border-[#e4ddd0] rounded-2xl overflow-hidden"
+              className="lg:col-span-8 bg-[#fffdf9] border border-[#e4ddd0] rounded-xl overflow-hidden"
             >
               <div className="px-5 py-4 bg-[#f3ede3]/55 border-b border-[#e4ddd0] flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -365,12 +365,12 @@ export function WeeklyPlannerView({
                     {WEEKDAY_LABELS_FA[selectedDay]}
                   </h2>
                   {household.cookingDays.includes(selectedDay) ? (
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#e8f0e8] text-[#315039]">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#e8f0e8] text-[#315039]">
                       روز پخت
                     </span>
                   ) : (
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#f7ece2] text-[#b86b35]">
-                      غذای آماده / سبک
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#f7ece2] text-[#b86b35]">
+                      غذای سبک یا آماده
                     </span>
                   )}
                 </div>
@@ -538,7 +538,7 @@ export function WeeklyPlannerView({
             {/* Secondary Column (Desktop): Scannable 7-Day Week Rhythm */}
             <aside
               aria-label="نمای کلی هفته"
-              className="hidden lg:block lg:col-span-4 bg-[#fffdf9] border border-[#e4ddd0] rounded-2xl overflow-hidden"
+              className="hidden lg:block lg:col-span-4 bg-[#fffdf9] border border-[#e4ddd0] rounded-xl overflow-hidden"
             >
               <div className="px-4 py-3.5 bg-[#f3ede3]/55 border-b border-[#e4ddd0]">
                 <h2 className="text-sm font-bold text-[#1f1b18]">

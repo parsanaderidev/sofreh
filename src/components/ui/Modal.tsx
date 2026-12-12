@@ -45,7 +45,7 @@ export function Modal({
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidthClass} bg-[#fffdf9] border border-[#e4ddd0] shadow-[0_20px_50px_-20px_rgba(31,27,24,0.18)] rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden`}
+        className={`w-full ${maxWidthClass} bg-[#fffdf9] border border-[#e4ddd0] shadow-[0_20px_50px_-20px_rgba(31,27,24,0.18)] rounded-t-xl sm:rounded-xl max-h-[90vh] flex flex-col overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#e4ddd0]">
