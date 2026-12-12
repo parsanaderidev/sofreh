@@ -1,27 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   AlertCircle,
-  ArrowLeftRight,
+  BookOpen,
   Clock,
   Minus,
-  Pencil,
   Plus,
+  RefreshCw,
   Sparkles,
   Trash2,
-  UtensilsCrossed,
-  X,
 } from "lucide-react";
+import { BudgetSummaryBar } from "@/components/BudgetSummaryBar";
+import { RecipePickerModal } from "@/components/RecipePickerModal";
+import { AppIcon } from "@/components/ui/AppIcon";
 import { Button } from "@/components/ui/Button";
 import { MealIllustration } from "@/components/ui/MealIllustration";
-import { RecipePickerModal } from "@/components/RecipePickerModal";
+import { MealSlotIcon } from "@/components/ui/SofrehIcons";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import { RECIPE_MAP } from "@/data/recipes";
-import {
-  calculatePlannedMealCost,
-  type WeeklyBudgetSummary,
-} from "@/lib/budget";
+import type { WeeklyBudgetSummary } from "@/lib/budget";
+import { calculateRecipeCost } from "@/lib/budget";
 import { formatMinutesFa, formatToman, toPersianDigits } from "@/lib/format";
 import type { RecommendationDiagnostics } from "@/lib/recommender";
 import type {
@@ -83,520 +82,399 @@ export function WeeklyPlannerView({
   const [pickerTarget, setPickerTarget] = useState<{
     day: WeekdayId;
     slot: MealSlot;
+    currentRecipeId?: string;
   } | null>(null);
-  const [confirmClear, setConfirmClear] = useState(false);
-  const [confirmRegen, setConfirmRegen] = useState(false);
-  const [diagnosticsDismissed, setDiagnosticsDismissed] = useState(false);
 
-  const selectedDayPlan = weeklyPlan[selectedDay] ?? {};
-  const visibleSlots = MEAL_SLOT_ORDER.filter(
-    (slot) =>
-      household.preferredSlots.includes(slot) ||
-      Boolean(selectedDayPlan[slot]?.recipeId)
+  const visibleSlots = useMemo(() => {
+    const enabled = household.preferredSlots?.length
+      ? household.preferredSlots
+      : (["breakfast", "lunch", "dinner"] as MealSlot[]);
+    return MEAL_SLOT_ORDER.filter((slot) => enabled.includes(slot));
+  }, [household.preferredSlots]);
+
+  const activeDayPlan = useMemo(
+    () => weeklyPlan[selectedDay] || {},
+    [weeklyPlan, selectedDay]
   );
 
-  const totalPlannedInWeek = budgetSummary.plannedMealsCount;
-  const clampedPercent = Math.min(
-    100,
-    Math.max(0, budgetSummary.utilizationPercent)
-  );
-
-  const showDiagnostics =
-    !diagnosticsDismissed &&
-    diagnostics &&
-    (diagnostics.warningsFa.length > 0 ||
-      diagnostics.substitutionsFa.length > 0);
+  const activeDayCost = useMemo(() => {
+    let total = 0;
+    for (const slot of MEAL_SLOT_ORDER) {
+      const meal = activeDayPlan[slot];
+      if (!meal) continue;
+      const recipe = RECIPE_MAP.get(meal.recipeId);
+      if (!recipe) continue;
+      const servings = meal.servingsOverride ?? household.membersCount;
+      total += calculateRecipeCost(
+        recipe,
+        servings,
+        INGREDIENT_CATALOG_MAP,
+        customPricesToman
+      );
+    }
+    return total;
+  }, [activeDayPlan, household.membersCount, customPricesToman]);
 
   return (
-    <div className="space-y-6">
-      {/* Editorial Header + Native Budget Ledger */}
-      <header className="space-y-3 pb-4 border-b border-[#e5ddd0]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#1d1b19]">
-              سفرهٔ این هفته
-            </h1>
-            <p className="text-xs sm:text-sm text-[#635b52] mt-0.5">
-              چیده‌شده برای سفرهٔ {toPersianDigits(household.membersCount)} نفره
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            {confirmRegen ? (
-              <div className="flex items-center gap-1.5 bg-[#ffffff] border border-[#e5ddd0] rounded-xl px-2.5 py-1">
-                <span className="text-xs text-[#635b52]">جایگزین شود؟</span>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    setDiagnosticsDismissed(false);
-                    onRegeneratePlan();
-                    setConfirmRegen(false);
-                  }}
-                >
-                  بله
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setConfirmRegen(false)}
-                >
-                  خیر
-                </Button>
-              </div>
-            ) : (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  if (totalPlannedInWeek === 0) {
-                    setDiagnosticsDismissed(false);
-                    onRegeneratePlan();
-                  } else {
-                    setConfirmRegen(true);
-                  }
-                }}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#146c70]" />
-                <span>چیدمان هوشمند</span>
-              </Button>
-            )}
-
-            {totalPlannedInWeek > 0 && !confirmRegen && (
-              <>
-                {confirmClear ? (
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      onClick={() => {
-                        onClearWeek();
-                        setConfirmClear(false);
-                      }}
-                    >
-                      پاک شود
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setConfirmClear(false)}
-                    >
-                      انصراف
-                    </Button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmClear(true)}
-                    className="text-xs text-[#91877c] hover:text-[#9e3b33] px-2 py-1 rounded-lg transition-colors cursor-pointer"
-                  >
-                    پاک‌کردن هفته
-                  </button>
-                )}
-              </>
-            )}
-          </div>
+    <div className="space-y-8">
+      {/* Editorial Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-[26px] font-bold text-[#1C201E] tracking-tight">
+            برنامهٔ غذای این هفته
+          </h1>
+          <p className="mt-1 text-[13px] text-[#545B56]">
+            برنامهٔ روزانهٔ سفره برای{" "}
+            <span className="font-semibold text-[#1C201E] tabular-nums">
+              {toPersianDigits(household.membersCount)} نفر
+            </span>
+          </p>
         </div>
 
-        {/* Integrated Single-Line Budget Ledger */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
-            <span className="text-[#635b52]">
-              برآورد خرید:{" "}
-              <strong className="text-[#1d1b19] font-bold">
-                {formatToman(budgetSummary.estimatedCostToman)}
-              </strong>{" "}
-              <span className="text-[#91877c]">
-                از {formatToman(budgetSummary.weeklyBudgetToman)}
-              </span>
-            </span>
-
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              aria-label="ویرایش بودجه هفتگی"
-              className="inline-flex items-center gap-1 text-xs text-[#146c70] hover:underline cursor-pointer"
-            >
-              <Pencil className="w-3 h-3" />
-              <span>ویرایش بودجه</span>
-            </button>
-
-            <span
-              className={`text-xs font-semibold ${
-                budgetSummary.isOverBudget
-                  ? "text-[#b85a3a]"
-                  : "text-[#146c70]"
-              }`}
-            >
-              {budgetSummary.isOverBudget
-                ? `بیشتر از بودجه: ${formatToman(Math.abs(budgetSummary.remainingToman))}`
-                : `مانده: ${formatToman(budgetSummary.remainingToman)}`}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2.5 sm:w-52 shrink-0">
-            <div className="flex-1 h-1.5 rounded-full bg-[#e5ddd0] overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-300 ${
-                  budgetSummary.isOverBudget ? "bg-[#b85a3a]" : "bg-[#146c70]"
-                }`}
-                style={{ width: `${clampedPercent}%` }}
-              />
-            </div>
-            <span className="text-xs text-[#635b52] whitespace-nowrap">
-              {toPersianDigits(budgetSummary.utilizationPercent)}٪
-            </span>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="primary" size="md" onClick={onRegeneratePlan}>
+            <AppIcon icon={Sparkles} size="sm" />
+            <span>چیدمان هوشمند</span>
+          </Button>
+          <Button variant="secondary" size="md" onClick={onGoToRecipes}>
+            <AppIcon icon={BookOpen} size="sm" />
+            <span>کتابچه غذاها</span>
+          </Button>
+          {budgetSummary.plannedMealsCount > 0 && (
+            <Button variant="ghost" size="md" onClick={onClearWeek}>
+              پاک‌کردن هفته
+            </Button>
+          )}
         </div>
-      </header>
+      </div>
 
-      {/* Actionable Diagnostics Banner */}
-      {showDiagnostics && (
-        <div className="rounded-xl border border-[#ebd0c5] bg-[#f8eae4] px-4 py-3 text-xs sm:text-sm text-[#8f4228] flex items-start justify-between gap-3">
+      {/* Minimal Budget Ledger */}
+      <BudgetSummaryBar
+        budgetSummary={budgetSummary}
+        onEditBudget={onOpenSettings}
+      />
+
+      {/* Diagnostics / Constraint Notice */}
+      {diagnostics && diagnostics.warningsFa.length > 0 && (
+        <div className="flex items-start justify-between gap-3 px-4 py-3 rounded-[10px] bg-[#F7ECE7] border border-[#E8C8BC] text-xs text-[#9E3B33]">
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#b85a3a]" />
+            <AppIcon
+              icon={AlertCircle}
+              size="sm"
+              className="mt-0.5 text-[#B85A3A]"
+            />
             <div className="space-y-1">
               {diagnostics.warningsFa.map((w, i) => (
-                <p key={i} className="font-medium">
-                  {w}
-                </p>
+                <p key={i}>{w}</p>
               ))}
-              {diagnostics.substitutionsFa.map((s, i) => (
-                <p key={i} className="text-xs opacity-90">
-                  {s}
-                </p>
-              ))}
-              <button
-                type="button"
-                onClick={onOpenSettings}
-                className="text-xs font-semibold text-[#b85a3a] underline mt-1 inline-block cursor-pointer"
-              >
-                تنظیم مجدد بودجه یا محدودیت‌ها
-              </button>
             </div>
           </div>
           <button
             type="button"
-            onClick={() => setDiagnosticsDismissed(true)}
-            aria-label="بستن پیام"
-            className="p-1 rounded-lg text-[#b85a3a] hover:bg-[#ebd0c5]/40 cursor-pointer"
+            onClick={onOpenSettings}
+            className="shrink-0 font-semibold text-[#B85A3A] hover:underline cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            تنظیمات
           </button>
         </div>
       )}
 
-      {totalPlannedInWeek === 0 ? (
-        /* Single Warm Empty State */
-        <div className="bg-[#ffffff] border border-[#e5ddd0] rounded-xl p-8 sm:p-12 text-center">
-          <div className="w-16 h-16 rounded-xl bg-[#f3ede2] mx-auto mb-4 flex items-center justify-center">
-            <UtensilsCrossed className="w-7 h-7 text-[#146c70]" />
-          </div>
-          <h2 className="text-base sm:text-lg font-bold text-[#1d1b19]">
-            سفرهٔ این هفته هنوز چیده نشده است
-          </h2>
-          <p className="text-xs sm:text-sm text-[#635b52] mt-1.5 mb-6 max-w-md mx-auto leading-relaxed">
-            می‌توانید با یک کلیک برنامه هفته را متناسب با بودجه و ذائقه خانواده‌تان بچینید، یا غذاها را خودتان انتخاب کنید.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <Button
-              variant="primary"
-              size="md"
-              onClick={() => {
-                setDiagnosticsDismissed(false);
-                onRegeneratePlan();
-              }}
+      {/* 7-Day Tactile Selector Strip */}
+      <div
+        role="tablist"
+        aria-label="روزهای هفته"
+        className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1"
+      >
+        {WEEKDAY_ORDER.map((day) => {
+          const isSelected = day === selectedDay;
+          const dayMeals = weeklyPlan[day] || {};
+          const count = MEAL_SLOT_ORDER.filter((s) => Boolean(dayMeals[s])).length;
+          return (
+            <button
+              key={day}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => setSelectedDay(day)}
+              className={`flex-1 min-w-[78px] flex flex-col items-center justify-center gap-1.5 py-2.5 px-3 rounded-[10px] transition-colors cursor-pointer ${
+                isSelected
+                  ? "bg-[#146C70] text-[#FFFDF9]"
+                  : "bg-[#F2ECE1]/70 text-[#545B56] hover:bg-[#F2ECE1] hover:text-[#1C201E]"
+              }`}
             >
-              <Sparkles className="w-4 h-4" />
-              <span>چیدمان هوشمند سفره</span>
-            </Button>
-            <Button variant="secondary" size="md" onClick={onGoToRecipes}>
-              مرور دستور غذاها
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <>
-          {/* Mobile / Tablet Horizontal Day Ribbon */}
-          <div className="flex lg:hidden items-center gap-2 overflow-x-auto pb-1">
-            {WEEKDAY_ORDER.map((day) => {
-              const isSelected = day === selectedDay;
-              const dayPlan = weeklyPlan[day] ?? {};
-              const count = MEAL_SLOT_ORDER.filter((s) =>
-                Boolean(dayPlan[s]?.recipeId)
-              ).length;
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => setSelectedDay(day)}
-                  aria-pressed={isSelected}
-                  className={`min-w-[82px] px-3 py-2 rounded-xl border text-center shrink-0 transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-[#146c70] border-[#146c70] text-[#ffffff]"
-                      : "bg-[#ffffff] border-[#e5ddd0] text-[#635b52] hover:bg-[#f3ede2]"
-                  }`}
-                >
-                  <span className="text-xs font-semibold block">
-                    {WEEKDAY_LABELS_FA[day]}
-                  </span>
+              <span className="text-[13px] font-semibold">
+                {WEEKDAY_LABELS_FA[day]}
+              </span>
+              <span className="flex items-center gap-1 h-2" aria-hidden="true">
+                {count === 0 ? (
                   <span
-                    className={`text-[10px] mt-0.5 block ${
-                      isSelected ? "text-[#e6f2f2]" : "text-[#91877c]"
+                    className={`w-1 h-1 rounded-full ${
+                      isSelected ? "bg-[#FFFDF9]/40" : "bg-[#D4C9B6]"
                     }`}
-                  >
-                    {toPersianDigits(count)} وعده
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  />
+                ) : (
+                  Array.from({ length: Math.min(4, count) }).map((_, idx) => (
+                    <span
+                      key={idx}
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        isSelected ? "bg-[#FFFDF9]" : "bg-[#146C70]"
+                      }`}
+                    />
+                  ))
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-          {/* Editorial Two-Column Spread on Desktop */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Primary Column: Active Day's Sofreh (Single Cohesive Sheet with Hairlines) */}
-            <section
-              aria-label={`برنامه ${WEEKDAY_LABELS_FA[selectedDay]}`}
-              className="lg:col-span-8 bg-[#ffffff] border border-[#e5ddd0] rounded-xl overflow-hidden"
-            >
-              <div className="px-5 py-4 bg-[#f3ede2]/55 border-b border-[#e5ddd0] flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <h2 className="text-base sm:text-lg font-bold text-[#1d1b19]">
-                    {WEEKDAY_LABELS_FA[selectedDay]}
-                  </h2>
-                  {household.cookingDays.includes(selectedDay) ? (
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#eaf1eb] text-[#4f7356]">
-                      روز پخت
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#f8eae4] text-[#b85a3a]">
-                      غذای سبک یا آماده
-                    </span>
-                  )}
-                </div>
-                <span className="text-xs text-[#635b52]">
-                  {toPersianDigits(
-                    visibleSlots.filter((s) => Boolean(selectedDayPlan[s]))
-                      .length
-                  )}{" "}
-                  وعده ثبت‌شده
-                </span>
-              </div>
+      {/* Active Day Editorial Menu Ledger */}
+      <section aria-label={`وعده‌های ${WEEKDAY_LABELS_FA[selectedDay]}`}>
+        <div className="flex items-baseline justify-between pb-3 border-b border-[#E5DDD0]">
+          <h2 className="text-lg font-bold text-[#1C201E]">
+            سفرهٔ {WEEKDAY_LABELS_FA[selectedDay]}
+          </h2>
+          <span className="text-xs font-medium text-[#545B56] tabular-nums">
+            برآورد روز:{" "}
+            <span className="font-semibold text-[#1C201E]">
+              {formatToman(activeDayCost)}
+            </span>
+          </span>
+        </div>
 
-              <div className="divide-y divide-[#e5ddd0]">
-                {visibleSlots.map((slot) => {
-                  const planned = selectedDayPlan[slot];
-                  const recipe = planned
-                    ? RECIPE_MAP.get(planned.recipeId)
-                    : undefined;
+        <div className="divide-y divide-[#E5DDD0]">
+          {visibleSlots.map((slot) => {
+            const planned = activeDayPlan[slot];
+            const recipe = planned ? RECIPE_MAP.get(planned.recipeId) : undefined;
+            const servings =
+              planned?.servingsOverride ?? household.membersCount;
+            const mealCost = recipe
+              ? calculateRecipeCost(
+                  recipe,
+                  servings,
+                  INGREDIENT_CATALOG_MAP,
+                  customPricesToman
+                )
+              : 0;
 
-                  if (!planned || !recipe) {
-                    return (
+            return (
+              <div key={slot} className="py-5 first:pt-4">
+                {recipe && planned ? (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4 min-w-0">
+                      {/* Floating 3D Meal Illustration — no box */}
                       <button
-                        key={slot}
                         type="button"
-                        onClick={() =>
-                          setPickerTarget({ day: selectedDay, slot })
-                        }
-                        className="w-full flex items-center justify-between px-5 py-4 hover:bg-[#fbf8f3] text-right transition-colors cursor-pointer"
+                        onClick={() => onOpenRecipeDetail(recipe)}
+                        className="shrink-0 cursor-pointer hover:scale-[1.03] transition-transform"
+                        aria-label={`مشاهده دستور ${recipe.nameFa}`}
                       >
-                        <div className="flex items-center gap-3.5">
-                          <span className="w-12 h-12 rounded-xl bg-[#f3ede2] flex items-center justify-center text-[#635b52]">
-                            <Plus className="w-4 h-4" />
-                          </span>
-                          <div>
-                            <span className="text-xs font-semibold text-[#146c70] block">
-                              {MEAL_SLOT_LABELS_FA[slot]}
-                            </span>
-                            <span className="text-xs text-[#91877c]">
-                              افزودن غذا به این وعده
-                            </span>
-                          </div>
-                        </div>
+                        <MealIllustration
+                          src={recipe.image}
+                          fallbackKey={recipe.illustrationKey}
+                          alt={recipe.nameFa}
+                          size="lg"
+                        />
                       </button>
-                    );
-                  }
 
-                  const servings =
-                    planned.servingsOverride ?? household.membersCount;
-                  const mealCost = calculatePlannedMealCost(
-                    planned,
-                    household,
-                    RECIPE_MAP,
-                    INGREDIENT_CATALOG_MAP,
-                    customPricesToman
-                  );
-
-                  return (
-                    <div
-                      key={slot}
-                      className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 hover:bg-[#fbf8f3]/60 transition-colors"
-                    >
-                      <div className="flex items-center gap-4 min-w-0">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#146C70]">
+                          <MealSlotIcon slot={slot} size={14} />
+                          <span>{MEAL_SLOT_LABELS_FA[slot]}</span>
+                        </div>
                         <button
                           type="button"
                           onClick={() => onOpenRecipeDetail(recipe)}
-                          className="shrink-0 cursor-pointer"
+                          className="block text-start text-base sm:text-[17px] font-bold text-[#1C201E] hover:text-[#146C70] transition-colors truncate cursor-pointer"
                         >
-                          <MealIllustration
-                            src={recipe.image}
-                            fallbackKey={recipe.illustrationKey}
-                            alt={recipe.nameFa}
-                            size="lg"
-                          />
+                          {recipe.nameFa}
                         </button>
-
-                        <div className="min-w-0">
-                          <span className="text-[11px] font-semibold text-[#146c70]">
-                            {MEAL_SLOT_LABELS_FA[slot]}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#545B56] tabular-nums">
+                          <span className="inline-flex items-center gap-1">
+                            <AppIcon
+                              icon={Clock}
+                              size="xs"
+                              className="text-[#8A8E88]"
+                            />
+                            {formatMinutesFa(
+                              recipe.prepTimeMinutes + recipe.cookTimeMinutes
+                            )}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => onOpenRecipeDetail(recipe)}
-                            className="block text-right text-sm sm:text-base font-bold text-[#1d1b19] hover:text-[#146c70] transition-colors truncate cursor-pointer"
-                          >
-                            {recipe.nameFa}
-                          </button>
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#635b52] mt-1">
-                            <span className="inline-flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-[#91877c]" />
-                              {formatMinutesFa(
-                                recipe.prepTimeMinutes + recipe.cookTimeMinutes
-                              )}
-                            </span>
-                            <span className="font-semibold text-[#1d1b19]">
-                              {formatToman(mealCost)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#e5ddd0] shrink-0">
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateServings(
-                                selectedDay,
-                                slot,
-                                Math.max(1, servings - 1)
-                              )
-                            }
-                            aria-label="کاهش نفرات وعده"
-                            className="w-7 h-7 rounded-lg border border-[#e5ddd0] bg-[#fbf8f3] flex items-center justify-center hover:bg-[#f3ede2] cursor-pointer"
-                          >
-                            <Minus className="w-3 h-3" />
-                          </button>
-                          <span className="text-xs font-medium px-1.5 text-[#635b52]">
-                            {toPersianDigits(servings)} نفر
+                          <span className="text-[#D4C9B6]" aria-hidden="true">
+                            ·
                           </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateServings(
-                                selectedDay,
-                                slot,
-                                Math.min(20, servings + 1)
-                              )
-                            }
-                            aria-label="افزایش نفرات وعده"
-                            className="w-7 h-7 rounded-lg border border-[#e5ddd0] bg-[#fbf8f3] flex items-center justify-center hover:bg-[#f3ede2] cursor-pointer"
-                          >
-                            <Plus className="w-3 h-3" />
-                          </button>
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() =>
-                              setPickerTarget({ day: selectedDay, slot })
-                            }
-                          >
-                            <ArrowLeftRight className="w-3.5 h-3.5" />
-                            <span>تعویض</span>
-                          </Button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onRemoveMeal(selectedDay, slot, planned)
-                            }
-                            aria-label={`حذف ${recipe.nameFa}`}
-                            className="h-8 w-8 rounded-lg text-[#91877c] hover:text-[#9e3b33] hover:bg-[#fbeceb] flex items-center justify-center transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          <span className="font-medium text-[#1C201E]">
+                            {formatToman(mealCost)}
+                          </span>
                         </div>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            </section>
 
-            {/* Secondary Column (Desktop): Scannable 7-Day Week Rhythm */}
-            <aside
-              aria-label="نمای کلی هفته"
-              className="hidden lg:block lg:col-span-4 bg-[#ffffff] border border-[#e5ddd0] rounded-xl overflow-hidden"
-            >
-              <div className="px-4 py-3.5 bg-[#f3ede2]/55 border-b border-[#e5ddd0]">
-                <h2 className="text-sm font-bold text-[#1d1b19]">
-                  نمای کلی هفته
-                </h2>
-              </div>
-
-              <div className="divide-y divide-[#e5ddd0]">
-                {WEEKDAY_ORDER.map((day) => {
-                  const isSelected = day === selectedDay;
-                  const dayPlan = weeklyPlan[day] ?? {};
-                  const dayMeals = MEAL_SLOT_ORDER.map((s) => {
-                    const p = dayPlan[s];
-                    return p ? RECIPE_MAP.get(p.recipeId) : undefined;
-                  }).filter((r): r is Recipe => Boolean(r));
-
-                  return (
-                    <button
-                      key={day}
-                      type="button"
-                      onClick={() => setSelectedDay(day)}
-                      aria-pressed={isSelected}
-                      aria-label={`نمایش برنامه ${WEEKDAY_LABELS_FA[day]}`}
-                      className={`w-full px-4 py-3 text-right transition-colors cursor-pointer ${
-                        isSelected
-                          ? "bg-[#e6f2f2]/65"
-                          : "hover:bg-[#fbf8f3]"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-1">
-                        <span
-                          className={`text-xs font-bold ${
-                            isSelected ? "text-[#0f5558]" : "text-[#1d1b19]"
-                          }`}
+                    {/* Controls: Servings Stepper + Actions */}
+                    <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+                      <div className="inline-flex items-center gap-1.5 bg-[#F2ECE1]/80 rounded-[8px] px-2 py-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateServings(
+                              selectedDay,
+                              slot,
+                              Math.max(1, servings - 1)
+                            )
+                          }
+                          aria-label="کاهش تعداد نفرات"
+                          className="w-6 h-6 rounded-[6px] flex items-center justify-center text-[#545B56] hover:bg-[#FFFDF9] hover:text-[#1C201E] transition-colors cursor-pointer"
                         >
-                          {WEEKDAY_LABELS_FA[day]}
+                          <AppIcon icon={Minus} size="xs" />
+                        </button>
+                        <span className="text-xs font-semibold text-[#1C201E] min-w-[44px] text-center tabular-nums">
+                          {toPersianDigits(servings)} نفر
                         </span>
-                        <span className="text-[11px] text-[#91877c]">
-                          {toPersianDigits(dayMeals.length)} وعده
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateServings(
+                              selectedDay,
+                              slot,
+                              Math.min(12, servings + 1)
+                            )
+                          }
+                          aria-label="افزایش تعداد نفرات"
+                          className="w-6 h-6 rounded-[6px] flex items-center justify-center text-[#545B56] hover:bg-[#FFFDF9] hover:text-[#1C201E] transition-colors cursor-pointer"
+                        >
+                          <AppIcon icon={Plus} size="xs" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setPickerTarget({
+                              day: selectedDay,
+                              slot,
+                              currentRecipeId: recipe.id,
+                            })
+                          }
+                        >
+                          <AppIcon icon={RefreshCw} size="xs" />
+                          <span>تعویض</span>
+                        </Button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onRemoveMeal(selectedDay, slot, planned)
+                          }
+                          aria-label={`حذف ${recipe.nameFa}`}
+                          className="p-2 rounded-[8px] text-[#8A8E88] hover:text-[#B85A3A] hover:bg-[#F7ECE7] transition-colors cursor-pointer"
+                        >
+                          <AppIcon icon={Trash2} size="sm" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-4 py-1">
+                    <div className="flex items-center gap-3 text-[#545B56]">
+                      <span className="w-10 h-10 rounded-[10px] bg-[#F2ECE1]/75 flex items-center justify-center text-[#8A8E88]">
+                        <MealSlotIcon slot={slot} size={18} />
+                      </span>
+                      <div>
+                        <span className="block text-xs font-semibold text-[#1C201E]">
+                          {MEAL_SLOT_LABELS_FA[slot]}
+                        </span>
+                        <span className="block text-xs text-[#8A8E88]">
+                          وعده‌ای برای این نوبت انتخاب نشده
                         </span>
                       </div>
-                      {dayMeals.length === 0 ? (
-                        <p className="text-[11px] text-[#91877c]">
-                          برنامه‌ای ثبت نشده
-                        </p>
-                      ) : (
-                        <p className="text-xs text-[#635b52] truncate">
-                          {dayMeals.map((m) => m.nameFa).join(" · ")}
-                        </p>
-                      )}
-                    </button>
-                  );
-                })}
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() =>
+                        setPickerTarget({ day: selectedDay, slot })
+                      }
+                    >
+                      <AppIcon icon={Plus} size="xs" />
+                      <span>انتخاب غذا</span>
+                    </Button>
+                  </div>
+                )}
               </div>
-            </aside>
-          </div>
-        </>
-      )}
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Week-at-a-Glance Compact Ledger */}
+      <section aria-label="نمای کلی هفته" className="pt-2">
+        <h3 className="text-sm font-bold text-[#1C201E] mb-3">
+          نگاه سریع به کل هفته
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {WEEKDAY_ORDER.map((day) => {
+            const isSelected = day === selectedDay;
+            const dayMeals = weeklyPlan[day] || {};
+            const plannedItems = visibleSlots
+              .map((slot) => {
+                const m = dayMeals[slot];
+                const r = m ? RECIPE_MAP.get(m.recipeId) : undefined;
+                return r ? { slot, recipe: r } : null;
+              })
+              .filter(Boolean) as { slot: MealSlot; recipe: Recipe }[];
+
+            return (
+              <button
+                key={day}
+                type="button"
+                onClick={() => setSelectedDay(day)}
+                className={`text-start p-3.5 rounded-[12px] border transition-colors cursor-pointer ${
+                  isSelected
+                    ? "bg-[#FFFDF9] border-[#146C70]"
+                    : "bg-[#F2ECE1]/45 border-[#E5DDD0] hover:bg-[#FFFDF9]"
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span
+                    className={`text-xs font-bold ${
+                      isSelected ? "text-[#146C70]" : "text-[#1C201E]"
+                    }`}
+                  >
+                    {WEEKDAY_LABELS_FA[day]}
+                  </span>
+                  <span className="text-[11px] text-[#8A8E88] tabular-nums">
+                    {toPersianDigits(plannedItems.length)} وعده
+                  </span>
+                </div>
+                {plannedItems.length === 0 ? (
+                  <p className="text-[11px] text-[#8A8E88]">خالی</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {plannedItems.map(({ slot, recipe }) => (
+                      <li
+                        key={slot}
+                        className="flex items-center gap-2 text-xs text-[#545B56] truncate"
+                      >
+                        <MealIllustration
+                          src={recipe.image}
+                          fallbackKey={recipe.illustrationKey}
+                          alt={recipe.nameFa}
+                          size="sm"
+                          className="!w-5 !h-5"
+                        />
+                        <span className="truncate text-[#1C201E]">
+                          {recipe.nameFa}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {pickerTarget && (
         <RecipePickerModal
@@ -604,21 +482,12 @@ export function WeeklyPlannerView({
           onClose={() => setPickerTarget(null)}
           day={pickerTarget.day}
           slot={pickerTarget.slot}
-          currentRecipeId={
-            weeklyPlan[pickerTarget.day]?.[pickerTarget.slot]?.recipeId
-          }
+          currentRecipeId={pickerTarget.currentRecipeId}
           household={household}
           customPricesToman={customPricesToman}
           onSelectRecipe={(recipeId) => {
-            const existingServings =
-              weeklyPlan[pickerTarget.day]?.[pickerTarget.slot]
-                ?.servingsOverride;
-            onAssignMeal(
-              pickerTarget.day,
-              pickerTarget.slot,
-              recipeId,
-              existingServings
-            );
+            onAssignMeal(pickerTarget.day, pickerTarget.slot, recipeId);
+            setPickerTarget(null);
           }}
         />
       )}

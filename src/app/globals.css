@@ -1,63 +1,89 @@
 @import "tailwindcss";
 
 :root {
-  --surface-cream: #fbf8f3;
-  --surface-sand: #f3ede2;
-  --surface-card: #ffffff;
-  --border-warm: #e5ddd0;
-  --border-strong: #d4c9b6;
-  --ink-charcoal: #1d1b19;
-  --ink-muted: #635b52;
-  --ink-subtle: #91877c;
+  /* Core Warm Iranian Editorial Canvas */
+  --surface-canvas: #f9f6f0;
+  --surface-sand: #f2ece1;
+  --surface-elevated: #fffdf9;
+
+  /* Ink & Hierarchy */
+  --ink-primary: #1c201e;
+  --ink-secondary: #545b56;
+  --ink-muted: #8a8e88;
+
+  /* Brand & Cultural Accents */
   --brand-turquoise: #146c70;
   --brand-turquoise-hover: #0f5558;
-  --brand-turquoise-tint: #e6f2f2;
+  --brand-turquoise-soft: #e7f2f2;
   --accent-terracotta: #b85a3a;
-  --accent-terracotta-tint: #f8eae4;
-  --accent-herb: #4f7356;
-  --accent-herb-tint: #eaf1eb;
-  --semantic-sumac: #9e3b33;
-  --tint-sumac: #fbeceb;
+  --accent-terracotta-soft: #f7ece7;
+  --accent-saffron: #c68b2c;
+  --accent-herb: #4b6f52;
+
+  /* Hairlines & Radii */
+  --border-hairline: #e5ddd0;
+  --border-strong: #d4c9b6;
+
+  /* Backward-compatible aliases */
+  --surface-cream: var(--surface-canvas);
+  --surface-paper: var(--surface-elevated);
+  --text-main: var(--ink-primary);
+  --text-muted: var(--ink-secondary);
 }
 
-@theme inline {
-  --color-background: var(--surface-cream);
-  --color-foreground: var(--ink-charcoal);
-  --font-sans: var(--font-peyda);
+@layer base {
+  html {
+    direction: rtl;
+    font-family: var(--font-peyda), Tahoma, sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-feature-settings: "tnum" on, "ss01" on;
+  }
+
+  *,
+  *::before,
+  *::after {
+    font-family: inherit;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font-family: var(--font-peyda), Tahoma, sans-serif;
+  }
 }
 
-html {
-  direction: rtl;
-  scroll-behavior: smooth;
-  font-family: var(--font-peyda), sans-serif;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-body,
-button,
-input,
-select,
-textarea {
-  font-family: var(--font-peyda), sans-serif;
-}
-
-body {
-  background-color: var(--surface-cream);
-  color: var(--ink-charcoal);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "tnum" on, "lnum" on;
-}
-
+/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #d4c9b6;
-  border-radius: 9999px;
+  background: #d8cfc0;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #bfb4a2;
 }
 
 @media (prefers-reduced-motion: reduce) {

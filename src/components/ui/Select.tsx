@@ -1,40 +1,52 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Search } from "lucide-react";
 
 export interface SelectOption<T extends string = string> {
   value: T;
   label: string;
+  hint?: string;
 }
 
 interface SelectProps<T extends string = string> {
   value: T;
   onChange: (value: T) => void;
   options: SelectOption<T>[];
-  ariaLabel: string;
-  size?: "sm" | "md";
+  placeholder?: string;
+  searchable?: boolean;
+  searchPlaceholder?: string;
   className?: string;
+  size?: "sm" | "md";
+  ariaLabel?: string;
 }
 
 export function Select<T extends string = string>({
   value,
   onChange,
   options,
-  ariaLabel,
-  size = "md",
+  placeholder = "انتخاب کنید...",
+  searchable = false,
+  searchPlaceholder = "جستجو...",
   className = "",
+  size = "md",
+  ariaLabel,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [query, setQuery] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
-  const listboxId = useId();
 
-  const selectedOption = options.find((o) => o.value === value) ?? options[0];
+  const selected = options.find((opt) => opt.value === value);
+
+  const filteredOptions = searchable
+    ? options.filter((opt) =>
+        opt.label.toLowerCase().includes(query.trim().toLowerCase())
+      )
+    : options;
 
   useEffect(() => {
     if (!open) return;
-    const handleOutside = (e: MouseEvent) => {
+    const handleClickOutside = (e: MouseEvent) => {
       if (
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
@@ -42,119 +54,117 @@ export function Select<T extends string = string>({
         setOpen(false);
       }
     };
-    const handleEsc = (e: KeyboardEvent) => {
+    const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
-    document.addEventListener("mousedown", handleOutside);
-    window.addEventListener("keydown", handleEsc);
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
     return () => {
-      document.removeEventListener("mousedown", handleOutside);
-      window.removeEventListener("keydown", handleEsc);
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
     };
   }, [open]);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      if (!open) {
-        setOpen(true);
-        setActiveIndex(
-          Math.max(
-            0,
-            options.findIndex((o) => o.value === value)
-          )
-        );
-      } else {
-        setActiveIndex((i) => (i + 1) % options.length);
-      }
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      if (open) {
-        setActiveIndex((i) => (i - 1 + options.length) % options.length);
-      }
-    } else if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      if (!open) {
-        setOpen(true);
-        setActiveIndex(
-          Math.max(
-            0,
-            options.findIndex((o) => o.value === value)
-          )
-        );
-      } else if (activeIndex >= 0 && options[activeIndex]) {
-        onChange(options[activeIndex].value);
-        setOpen(false);
-      }
-    }
-  };
-
-  const heightClass = size === "sm" ? "h-8 text-xs px-2.5" : "h-9 text-xs sm:text-sm px-3";
+  const heightClass = size === "sm" ? "h-8 text-xs px-2.5" : "h-9 text-[13px] px-3";
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <button
         type="button"
         aria-label={ariaLabel}
-        aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={listboxId}
-        onClick={() => setOpen((o) => !o)}
-        onKeyDown={handleKeyDown}
-        className={`w-full ${heightClass} rounded-lg border bg-white text-[#1d1b19] font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#146c70] ${
+        aria-haspopup="listbox"
+        onClick={() => setOpen((prev) => !prev)}
+        className={`w-full flex items-center justify-between gap-2 bg-[#FFFDF9] border rounded-[10px] transition-colors cursor-pointer text-start ${heightClass} ${
           open
-            ? "border-[#146c70] ring-1 ring-[#146c70]"
-            : "border-[#e5ddd0] hover:border-[#d4c9b6]"
+            ? "border-[#146C70] ring-2 ring-[#146C70]/15"
+            : "border-[#E5DDD0] hover:border-[#D4C9B6]"
         }`}
       >
-        <span className="truncate">{selectedOption?.label ?? ""}</span>
+        <span
+          className={`truncate ${
+            selected ? "text-[#1C201E] font-medium" : "text-[#8A8E88]"
+          }`}
+        >
+          {selected ? selected.label : placeholder}
+        </span>
         <ChevronDown
-          strokeWidth={1.75}
-          className={`w-3.5 h-3.5 text-[#91877c] shrink-0 transition-transform duration-150 ${
-            open ? "rotate-180 text-[#146c70]" : ""
+          strokeWidth={1.65}
+          className={`w-4 h-4 text-[#8A8E88] shrink-0 transition-transform duration-150 ${
+            open ? "rotate-180 text-[#146C70]" : ""
           }`}
         />
       </button>
 
       {open && (
-        <ul
-          id={listboxId}
+        <div
           role="listbox"
-          aria-label={ariaLabel}
-          className="absolute z-40 mt-1.5 min-w-full w-max max-w-xs max-h-60 overflow-y-auto rounded-xl border border-[#e5ddd0] bg-white shadow-[0_12px_30px_-10px_rgba(29,27,25,0.14)] p-1"
+          className="absolute z-40 mt-1.5 w-full min-w-[180px] bg-[#FFFDF9] border border-[#E5DDD0] rounded-[12px] shadow-[0_14px_34px_-12px_rgba(28,32,30,0.16)] py-1 overflow-hidden"
         >
-          {options.map((opt, idx) => {
-            const isSelected = opt.value === value;
-            const isHighlighted = idx === activeIndex;
-            return (
-              <li
-                key={opt.value}
-                role="option"
-                aria-selected={isSelected}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onClick={() => {
-                  onChange(opt.value);
-                  setOpen(false);
-                }}
-                className={`flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-xs sm:text-sm cursor-pointer transition-colors ${
-                  isSelected
-                    ? "bg-[#e6f2f2] text-[#0f5558] font-semibold"
-                    : isHighlighted
-                      ? "bg-[#f3ede2] text-[#1d1b19]"
-                      : "text-[#635b52] hover:bg-[#fbf8f3]"
-                }`}
-              >
-                <span className="truncate">{opt.label}</span>
-                {isSelected && (
-                  <Check
-                    strokeWidth={1.75}
-                    className="w-3.5 h-3.5 text-[#146c70] shrink-0"
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+          {searchable && (
+            <div className="px-2 pb-1.5 pt-1 border-b border-[#E5DDD0]/80">
+              <div className="relative flex items-center">
+                <Search
+                  strokeWidth={1.65}
+                  className="w-3.5 h-3.5 text-[#8A8E88] absolute start-2.5 pointer-events-none"
+                />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={searchPlaceholder}
+                  autoFocus
+                  className="w-full h-8 ps-8 pe-2.5 text-xs bg-[#F9F6F0] border border-[#E5DDD0] rounded-[8px] text-[#1C201E] placeholder:text-[#8A8E88] focus:outline-none focus:border-[#146C70]"
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="max-h-56 overflow-y-auto py-0.5">
+            {filteredOptions.length === 0 ? (
+              <div className="px-3 py-2 text-xs text-[#8A8E88] text-center">
+                موردی یافت نشد
+              </div>
+            ) : (
+              filteredOptions.map((opt) => {
+                const isSelected = opt.value === value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      onChange(opt.value);
+                      setOpen(false);
+                      setQuery("");
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-start transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-[#E7F2F2] text-[#0F5558] font-medium"
+                        : "text-[#1C201E] hover:bg-[#F2ECE1]/70"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <span className="block truncate">{opt.label}</span>
+                      {opt.hint && (
+                        <span className="block text-[11px] text-[#545B56] truncate">
+                          {opt.hint}
+                        </span>
+                      )}
+                    </div>
+                    {isSelected && (
+                      <Check
+                        strokeWidth={1.85}
+                        className="w-3.5 h-3.5 text-[#146C70] shrink-0"
+                      />
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

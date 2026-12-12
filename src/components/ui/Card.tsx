@@ -1,27 +1,34 @@
 import React from "react";
 
-interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+interface CardProps {
   children: React.ReactNode;
+  className?: string;
   padding?: "none" | "sm" | "md" | "lg";
+  surface?: "elevated" | "sand" | "transparent";
 }
 
-const paddingClasses = {
+const padClasses = {
   none: "",
-  sm: "p-3",
-  md: "p-4 sm:p-5",
-  lg: "p-5 sm:p-6",
+  sm: "p-3.5",
+  md: "p-5",
+  lg: "p-6",
+};
+
+const surfaceClasses = {
+  elevated: "bg-[#FFFDF9] border border-[#E5DDD0]",
+  sand: "bg-[#F2ECE1]/70 border border-[#E5DDD0]/80",
+  transparent: "bg-transparent border-b border-[#E5DDD0]",
 };
 
 export function Card({
   children,
-  padding = "md",
   className = "",
-  ...props
+  padding = "md",
+  surface = "elevated",
 }: CardProps) {
   return (
     <div
-      className={`bg-white border border-[#e5ddd0] rounded-xl ${paddingClasses[padding]} ${className}`}
-      {...props}
+      className={`${surface === "transparent" ? "" : "rounded-[12px]"} ${surfaceClasses[surface]} ${padClasses[padding]} ${className}`}
     >
       {children}
     </div>

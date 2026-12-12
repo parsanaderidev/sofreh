@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { ArrowRight, Check, Minus, Plus, Search } from "lucide-react";
 import { SofrehLogo } from "@/components/brand/SofrehLogo";
+import { AppIcon } from "@/components/ui/AppIcon";
 import { Button } from "@/components/ui/Button";
 import { IngredientIcon } from "@/components/ui/IngredientIcon";
 import { INGREDIENT_CATALOG } from "@/data/ingredients";
@@ -64,7 +65,6 @@ const ALLERGEN_OPTIONS: AllergenId[] = [
   "soy",
   "sesame",
   "eggplant",
-  "tomato",
 ];
 
 const EQUIPMENT_OPTIONS: EquipmentId[] = [
@@ -78,24 +78,19 @@ const EQUIPMENT_OPTIONS: EquipmentId[] = [
   "grill",
 ];
 
-const TIME_OPTIONS: { label: string; value: number | null }[] = [
-  { label: "سریع (تا ۲۰ دقیقه)", value: 20 },
-  { label: "متوسط (تا ۴۵ دقیقه)", value: 45 },
-  { label: "معمولی (تا ۹۰ دقیقه)", value: 90 },
-  { label: "محدودیتی نیست", value: null },
+const BUDGET_PRESETS = [1_500_000, 2_500_000, 3_500_000, 5_000_000];
+
+const TIME_LIMIT_OPTIONS = [
+  { value: 25, label: "تا ۲۵ دقیقه (سریع)" },
+  { value: 45, label: "تا ۴۵ دقیقه (متوسط)" },
+  { value: 75, label: "تا ۷۵ دقیقه (مفصل)" },
+  { value: 180, label: "محدودیتی ندارد" },
 ];
 
-const DIFFICULTY_OPTIONS: { label: string; value: CookingDifficulty | "any" }[] = [
-  { label: "همه سطوح", value: "any" },
-  { label: "ساده و روزمره", value: "easy" },
-  { label: "متوسط", value: "moderate" },
-];
-
-const BUDGET_PRESETS = [
-  { label: "۱٫۵ میلیون", value: 1_500_000 },
-  { label: "۲٫۵ میلیون", value: 2_500_000 },
-  { label: "۳٫۵ میلیون", value: 3_500_000 },
-  { label: "۵ میلیون", value: 5_000_000 },
+const DIFFICULTY_OPTIONS: { value: CookingDifficulty; label: string }[] = [
+  { value: "easy", label: "ساده و روزمره" },
+  { value: "moderate", label: "متوسط" },
+  { value: "elaborate", label: "مجلسی و زمان‌بر" },
 ];
 
 export function GuidedSetupFlow({
@@ -104,579 +99,449 @@ export function GuidedSetupFlow({
   onSkip,
 }: GuidedSetupFlowProps) {
   const [step, setStep] = useState(1);
-
-  const [adultsCount, setAdultsCount] = useState(initialHousehold.adultsCount);
-  const [childrenCount, setChildrenCount] = useState(
-    initialHousehold.childrenCount
+  const [adults, setAdults] = useState(initialHousehold.adultsCount ?? 2);
+  const [children, setChildren] = useState(initialHousehold.childrenCount ?? 0);
+  const [slots, setSlots] = useState<MealSlot[]>(
+    initialHousehold.preferredSlots?.length
+      ? initialHousehold.preferredSlots
+      : ["breakfast", "lunch", "dinner"]
   );
-  const [preferredSlots, setPreferredSlots] = useState<MealSlot[]>(
-    initialHousehold.preferredSlots
+  const [days, setDays] = useState<WeekdayId[]>(
+    initialHousehold.cookingDays?.length
+      ? initialHousehold.cookingDays
+      : WEEKDAY_ORDER
   );
-  const [planningDays, setPlanningDays] = useState<WeekdayId[]>(
-    initialHousehold.planningDays
+  const [cuisines, setCuisines] = useState<CuisineTag[]>(
+    initialHousehold.cuisinePreferences?.length
+      ? initialHousehold.cuisinePreferences
+      : ["iranian"]
   );
-  const [cookingDays, setCookingDays] = useState<WeekdayId[]>(
-    initialHousehold.cookingDays
-  );
-  const [cuisinePreferences, setCuisinePreferences] = useState<CuisineTag[]>(
-    initialHousehold.cuisinePreferences
-  );
-  const [dietaryPattern, setDietaryPattern] = useState<DietaryPattern>(
-    initialHousehold.dietaryPattern
+  const [dietary, setDietary] = useState<DietaryPattern>(
+    initialHousehold.dietaryPattern ?? "none"
   );
   const [allergies, setAllergies] = useState<AllergenId[]>(
-    initialHousehold.allergies
+    initialHousehold.allergies ?? []
   );
-  const [allergySearch, setAllergySearch] = useState("");
-  const [dislikedIngredientIds, setDislikedIngredientIds] = useState<string[]>(
-    initialHousehold.dislikedIngredientIds
+  const [disliked, setDisliked] = useState<string[]>(
+    initialHousehold.dislikedIngredientIds ?? []
   );
-  const [dislikeSearch, setDislikeSearch] = useState("");
+  const [dislikeQuery, setDislikeQuery] = useState("");
   const [equipment, setEquipment] = useState<EquipmentId[]>(
-    initialHousehold.equipment
+    initialHousehold.equipment?.length ? initialHousehold.equipment : ["stove"]
   );
-  const [maxCookTimeMinutes, setMaxCookTimeMinutes] = useState<number | null>(
-    initialHousehold.maxCookTimeMinutes
+  const [maxMinutes, setMaxMinutes] = useState(
+    initialHousehold.maxCookTimeMinutes ?? 75
   );
-  const [preferredDifficulty, setPreferredDifficulty] = useState<
-    CookingDifficulty | "any"
-  >(initialHousehold.preferredDifficulty);
-  const [preferBatchCooking, setPreferBatchCooking] = useState(
-    initialHousehold.preferBatchCooking
+  const [difficulty, setDifficulty] = useState<CookingDifficulty>(
+    initialHousehold.preferredDifficulty &&
+      initialHousehold.preferredDifficulty !== "any"
+      ? initialHousehold.preferredDifficulty
+      : "moderate"
   );
-  const [budgetStr, setBudgetStr] = useState(
-    String(initialHousehold.weeklyBudgetToman)
+  const [budget, setBudget] = useState(
+    initialHousehold.weeklyBudgetToman || 2_500_000
+  );
+  const [pantry, setPantry] = useState<string[]>(
+    initialHousehold.pantryStaples ?? []
   );
 
-  const effectiveMembers = computeEffectiveMembers(adultsCount, childrenCount);
-  const parsedBudget = Number(budgetStr.replace(/[^\d]/g, "")) || 0;
-
-  const filteredAllergens = useMemo(() => {
-    const q = allergySearch.trim();
-    if (!q) return ALLERGEN_OPTIONS;
-    return ALLERGEN_OPTIONS.filter((a) => ALLERGEN_LABELS_FA[a].includes(q));
-  }, [allergySearch]);
+  const toggleItem = <T extends string>(
+    setList: React.Dispatch<React.SetStateAction<T[]>>,
+    item: T
+  ) => {
+    setList((prev) =>
+      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
+    );
+  };
 
   const filteredIngredients = useMemo(() => {
-    const q = dislikeSearch.trim();
-    if (q) {
-      return INGREDIENT_CATALOG.filter((i) => i.nameFa.includes(q));
-    }
-    const selectedSet = new Set(dislikedIngredientIds);
-    const selected = INGREDIENT_CATALOG.filter((i) => selectedSet.has(i.id));
-    const defaults = INGREDIENT_CATALOG.filter(
-      (i) => !selectedSet.has(i.id)
-    ).slice(0, 14);
-    return [...selected, ...defaults];
-  }, [dislikeSearch, dislikedIngredientIds]);
+    const q = dislikeQuery.trim().toLowerCase();
+    return INGREDIENT_CATALOG.filter((ing) =>
+      q ? ing.nameFa.toLowerCase().includes(q) : true
+    ).slice(0, 24);
+  }, [dislikeQuery]);
 
-  const toggleItem = <T,>(
-    list: T[],
-    setter: React.Dispatch<React.SetStateAction<T[]>>,
-    item: T,
-    minOne = false
-  ) => {
-    setter((prev) => {
-      if (prev.includes(item)) {
-        return minOne && prev.length <= 1
-          ? prev
-          : prev.filter((x) => x !== item);
-      }
-      return [...prev, item];
-    });
-  };
+  const pantryCandidates = useMemo(
+    () =>
+      INGREDIENT_CATALOG.filter((i) =>
+        [
+          "persian-rice",
+          "onion",
+          "garlic",
+          "tomato-paste",
+          "cooking-oil",
+          "turmeric",
+          "salt-pepper",
+          "saffron",
+          "lentil",
+          "split-pea",
+        ].includes(i.id)
+      ),
+    []
+  );
 
   const handleFinish = () => {
-    onComplete({
+    const finalSettings: HouseholdSettings = {
       ...initialHousehold,
-      adultsCount,
-      childrenCount,
-      membersCount: effectiveMembers,
-      weeklyBudgetToman: parsedBudget,
-      preferredSlots,
-      planningDays,
-      cookingDays,
-      cuisinePreferences,
-      dietaryPattern,
+      adultsCount: adults,
+      childrenCount: children,
+      membersCount: computeEffectiveMembers(adults, children),
+      preferredSlots: slots.length ? slots : ["lunch", "dinner"],
+      cookingDays: days.length ? days : WEEKDAY_ORDER,
+      cuisinePreferences: cuisines.length ? cuisines : ["iranian"],
+      dietaryPattern: dietary,
       allergies,
-      dislikedIngredientIds,
-      equipment: equipment.length > 0 ? equipment : ["stove"],
-      maxCookTimeMinutes,
-      preferredDifficulty,
-      preferBatchCooking,
+      dislikedIngredientIds: disliked,
+      equipment: equipment.length ? equipment : ["stove"],
+      maxCookTimeMinutes: maxMinutes,
+      preferredDifficulty: difficulty,
+      weeklyBudgetToman: Math.max(300_000, budget),
+      pantryStaples: pantry,
       setupCompleted: true,
-    });
+    };
+    onComplete(finalSettings);
   };
 
-  const progressPct = Math.round((step / TOTAL_STEPS) * 100);
+  const progressPercent = (step / TOTAL_STEPS) * 100;
 
   return (
-    <div className="min-h-screen bg-[#fbf8f3] flex flex-col justify-between px-4 py-6 sm:py-8">
+    <div className="min-h-screen bg-[#F9F6F0] text-[#1C201E] flex flex-col">
       {/* Top Bar */}
-      <div className="max-w-xl w-full mx-auto flex items-center justify-between">
-        <SofrehLogo size={32} />
+      <header className="max-w-2xl w-full mx-auto px-5 pt-6 pb-4 flex items-center justify-between">
+        <SofrehLogo size={26} showWordmark />
         <button
           type="button"
           onClick={onSkip}
-          className="text-xs font-medium text-[#635b52] hover:text-[#1d1b19] px-2.5 py-1.5 rounded-lg hover:bg-[#f3ede2] transition-colors cursor-pointer"
+          className="text-xs font-medium text-[#545B56] hover:text-[#1C201E] cursor-pointer"
         >
-          رد شدن و ورود به برنامه
+          رد کردن و ورود به برنامه
         </button>
+      </header>
+
+      {/* Hairline Progress */}
+      <div className="max-w-2xl w-full mx-auto px-5">
+        <div className="flex items-center justify-between text-[11px] text-[#545B56] mb-1.5 tabular-nums">
+          <span>
+            گام {toPersianDigits(step)} از {toPersianDigits(TOTAL_STEPS)}
+          </span>
+        </div>
+        <div className="h-[3px] w-full bg-[#E5DDD0] rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[#146C70] transition-all duration-300"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
       </div>
 
-      {/* Main Card */}
-      <div className="max-w-xl w-full mx-auto my-auto py-6">
-        <div className="mb-6">
-          <div className="flex items-center justify-between text-xs text-[#635b52] mb-2">
-            <span>
-              مرحله {toPersianDigits(step)} از {toPersianDigits(TOTAL_STEPS)}
-            </span>
-            <span>{toPersianDigits(progressPct)}٪</span>
-          </div>
-          <div className="h-1.5 w-full rounded-full bg-[#e5ddd0] overflow-hidden">
-            <div
-              className="h-full rounded-full bg-[#146c70] transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="bg-white border border-[#e5ddd0] rounded-xl p-6 sm:p-8">
-          {/* Step 1: Household */}
+      {/* Step Content */}
+      <main className="flex-1 max-w-2xl w-full mx-auto px-5 py-8 flex flex-col justify-between">
+        <div className="space-y-6">
           {step === 1 && (
-            <div className="space-y-6">
+            <>
               <div>
-                <h1 className="text-xl font-bold text-[#1d1b19]">
-                  اعضای خانواده چند نفر هستند؟
+                <h1 className="text-xl sm:text-2xl font-bold text-[#1C201E]">
+                  سفره برای چند نفر چیده می‌شود؟
                 </h1>
-                <p className="text-sm text-[#635b52] mt-1">
-                  مقدار مواد اولیه و برآورد هزینه هر وعده بر این اساس تنظیم می‌شود.
+                <p className="mt-1.5 text-[13px] text-[#545B56]">
+                  مقدار مواد لازم و برآورد هزینه بر اساس تعداد اعضای خانه محاسبه می‌شود.
                 </p>
               </div>
-
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-4 rounded-xl border border-[#e5ddd0] bg-[#fbf8f3]">
+                <div className="p-4 rounded-[12px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-between">
                   <div>
-                    <span className="text-sm font-semibold text-[#1d1b19] block">
-                      بزرگسال
-                    </span>
-                    <span className="text-xs text-[#635b52]">
-                      سهم کامل در هر وعده
-                    </span>
+                    <span className="block text-sm font-bold">بزرگسال</span>
+                    <span className="text-xs text-[#545B56]">۱۲ سال به بالا</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
-                      onClick={() => setAdultsCount((a) => Math.max(1, a - 1))}
-                      aria-label="کاهش بزرگسال"
-                      className="w-9 h-9 rounded-lg border border-[#e5ddd0] bg-white hover:bg-[#f3ede2] flex items-center justify-center cursor-pointer"
+                      onClick={() => setAdults((a) => Math.max(1, a - 1))}
+                      className="w-8 h-8 rounded-[8px] bg-[#F2ECE1] flex items-center justify-center cursor-pointer"
                     >
-                      <Minus className="w-4 h-4" />
+                      <AppIcon icon={Minus} size="xs" />
                     </button>
-                    <span className="w-8 text-center text-base font-bold">
-                      {toPersianDigits(adultsCount)}
+                    <span className="text-base font-bold tabular-nums w-6 text-center">
+                      {toPersianDigits(adults)}
                     </span>
                     <button
                       type="button"
-                      onClick={() => setAdultsCount((a) => Math.min(15, a + 1))}
-                      aria-label="افزایش بزرگسال"
-                      className="w-9 h-9 rounded-lg border border-[#e5ddd0] bg-white hover:bg-[#f3ede2] flex items-center justify-center cursor-pointer"
+                      onClick={() => setAdults((a) => Math.min(10, a + 1))}
+                      className="w-8 h-8 rounded-[8px] bg-[#F2ECE1] flex items-center justify-center cursor-pointer"
                     >
-                      <Plus className="w-4 h-4" />
+                      <AppIcon icon={Plus} size="xs" />
                     </button>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between p-4 rounded-xl border border-[#e5ddd0] bg-[#fbf8f3]">
+                <div className="p-4 rounded-[12px] bg-[#FFFDF9] border border-[#E5DDD0] flex items-center justify-between">
                   <div>
-                    <span className="text-sm font-semibold text-[#1d1b19] block">
-                      کودک
-                    </span>
-                    <span className="text-xs text-[#635b52]">
-                      سهم متناسب کودک در هر وعده
-                    </span>
+                    <span className="block text-sm font-bold">کودک</span>
+                    <span className="text-xs text-[#545B56]">پیمانهٔ کوچک‌تر</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
-                      onClick={() =>
-                        setChildrenCount((c) => Math.max(0, c - 1))
-                      }
-                      aria-label="کاهش کودک"
-                      className="w-9 h-9 rounded-lg border border-[#e5ddd0] bg-white hover:bg-[#f3ede2] flex items-center justify-center cursor-pointer"
+                      onClick={() => setChildren((c) => Math.max(0, c - 1))}
+                      className="w-8 h-8 rounded-[8px] bg-[#F2ECE1] flex items-center justify-center cursor-pointer"
                     >
-                      <Minus className="w-4 h-4" />
+                      <AppIcon icon={Minus} size="xs" />
                     </button>
-                    <span className="w-8 text-center text-base font-bold">
-                      {toPersianDigits(childrenCount)}
+                    <span className="text-base font-bold tabular-nums w-6 text-center">
+                      {toPersianDigits(children)}
                     </span>
                     <button
                       type="button"
-                      onClick={() =>
-                        setChildrenCount((c) => Math.min(15, c + 1))
-                      }
-                      aria-label="افزایش کودک"
-                      className="w-9 h-9 rounded-lg border border-[#e5ddd0] bg-white hover:bg-[#f3ede2] flex items-center justify-center cursor-pointer"
+                      onClick={() => setChildren((c) => Math.min(8, c + 1))}
+                      className="w-8 h-8 rounded-[8px] bg-[#F2ECE1] flex items-center justify-center cursor-pointer"
                     >
-                      <Plus className="w-4 h-4" />
+                      <AppIcon icon={Plus} size="xs" />
                     </button>
                   </div>
                 </div>
               </div>
-
-              <p className="text-xs text-[#146c70] font-medium">
-                سهم معادل هر وعده: {toPersianDigits(effectiveMembers)} نفر
-              </p>
-            </div>
+            </>
           )}
 
-          {/* Step 2: Meal Slots */}
           {step === 2 && (
-            <div className="space-y-5">
+            <>
               <div>
-                <h1 className="text-xl font-bold text-[#1d1b19]">
-                  کدام وعده‌ها را برنامه‌ریزی کنیم؟
+                <h1 className="text-xl sm:text-2xl font-bold">
+                  کدام وعده‌ها در برنامه باشند؟
                 </h1>
-                <p className="text-sm text-[#635b52] mt-1">
-                  وعده‌هایی که می‌خواهید در برنامه هفتگی باشند انتخاب کنید.
+                <p className="mt-1.5 text-[13px] text-[#545B56]">
+                  فقط وعده‌هایی را انتخاب کنید که معمولاً در خانه آماده می‌شوند.
                 </p>
               </div>
-
-              <div className="space-y-2.5">
-                {MEAL_SLOT_ORDER.map((slot) => {
-                  const active = preferredSlots.includes(slot);
+              <div className="grid grid-cols-2 gap-3">
+                {MEAL_SLOT_ORDER.map((s) => {
+                  const active = slots.includes(s);
                   return (
                     <button
-                      key={slot}
+                      key={s}
                       type="button"
-                      onClick={() =>
-                        toggleItem(preferredSlots, setPreferredSlots, slot, true)
-                      }
-                      className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-right transition-colors cursor-pointer ${
+                      onClick={() => toggleItem(setSlots, s)}
+                      className={`p-4 rounded-[12px] border text-start flex items-center justify-between transition-colors cursor-pointer ${
                         active
-                          ? "bg-[#e6f2f2] border-[#146c70] text-[#1d1b19]"
-                          : "bg-white border-[#e5ddd0] text-[#635b52] hover:bg-[#fbf8f3]"
+                          ? "bg-[#E7F2F2] border-[#146C70] text-[#0F5558]"
+                          : "bg-[#FFFDF9] border-[#E5DDD0] text-[#1C201E]"
                       }`}
                     >
                       <span className="text-sm font-semibold">
-                        {MEAL_SLOT_LABELS_FA[slot]}
-                        {slot === "snack" && (
-                          <span className="text-xs font-normal text-[#91877c] mr-1.5">
-                            (اختیاری)
-                          </span>
-                        )}
+                        {MEAL_SLOT_LABELS_FA[s]}
                       </span>
-                      <span
-                        className={`w-5 h-5 rounded-md border flex items-center justify-center ${
-                          active
-                            ? "bg-[#146c70] border-[#146c70] text-white"
-                            : "border-[#d4c9b6] bg-white"
-                        }`}
-                      >
-                        {active && <Check className="w-3.5 h-3.5" />}
-                      </span>
+                      {active && (
+                        <AppIcon
+                          icon={Check}
+                          size="sm"
+                          className="text-[#146C70]"
+                        />
+                      )}
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </>
           )}
 
-          {/* Step 3: Days */}
           {step === 3 && (
-            <div className="space-y-5">
+            <>
               <div>
-                <h1 className="text-xl font-bold text-[#1d1b19]">
-                  کدام روزهای هفته را برنامه‌ریزی کنیم؟
+                <h1 className="text-xl sm:text-2xl font-bold">
+                  کدام روزها آشپزی می‌کنید؟
                 </h1>
-                <p className="text-sm text-[#635b52] mt-1">
-                  روزهایی که نیاز به برنامه غذایی دارید و روزهایی که آشپزی می‌کنید مشخص کنید.
+                <p className="mt-1.5 text-[13px] text-[#545B56]">
+                  روزهایی را که بیرون غذا می‌خورید می‌توانید از انتخاب خارج کنید.
                 </p>
               </div>
-
-              <div>
-                <span className="text-xs font-semibold text-[#635b52] block mb-2">
-                  روزهای دارای برنامه
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {WEEKDAY_ORDER.map((day) => {
-                    const active = planningDays.includes(day);
-                    return (
-                      <button
-                        key={day}
-                        type="button"
-                        onClick={() =>
-                          toggleItem(planningDays, setPlanningDays, day, true)
-                        }
-                        className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
-                          active
-                            ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
-                            : "bg-white border-[#e5ddd0] text-[#635b52] hover:bg-[#fbf8f3]"
-                        }`}
-                      >
-                        {WEEKDAY_LABELS_FA[day]}
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {WEEKDAY_ORDER.map((d) => {
+                  const active = days.includes(d);
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => toggleItem(setDays, d)}
+                      className={`py-3 px-3 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#146C70] border-[#146C70] text-[#FFFDF9]"
+                          : "bg-[#FFFDF9] border-[#E5DDD0] text-[#545B56]"
+                      }`}
+                    >
+                      {WEEKDAY_LABELS_FA[d]}
+                    </button>
+                  );
+                })}
               </div>
-
-              <div>
-                <span className="text-xs font-semibold text-[#635b52] block mb-2">
-                  روزهای آشپزی
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {WEEKDAY_ORDER.map((day) => {
-                    const active = cookingDays.includes(day);
-                    return (
-                      <button
-                        key={day}
-                        type="button"
-                        onClick={() =>
-                          toggleItem(cookingDays, setCookingDays, day, true)
-                        }
-                        className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
-                          active
-                            ? "bg-[#1d1b19] border-[#1d1b19] text-white"
-                            : "bg-white border-[#e5ddd0] text-[#635b52] hover:bg-[#fbf8f3]"
-                        }`}
-                      >
-                        {WEEKDAY_LABELS_FA[day]}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+            </>
           )}
 
-          {/* Step 4: Food / Cuisine Preferences */}
           {step === 4 && (
-            <div className="space-y-5">
+            <>
               <div>
-                <h1 className="text-xl font-bold text-[#1d1b19]">
+                <h1 className="text-xl sm:text-2xl font-bold">
                   چه سبک غذاهایی را بیشتر می‌پسندید؟
                 </h1>
-                <p className="text-sm text-[#635b52] mt-1">
-                  می‌توانید چند سبک را هم‌زمان انتخاب کنید.
+                <p className="mt-1.5 text-[13px] text-[#545B56]">
+                  غذاهای ایرانی پایهٔ اصلی هستند؛ سبک‌های دیگر را هم می‌توانید اضافه کنید.
                 </p>
               </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                {CUISINE_OPTIONS.map((cuisine) => {
-                  const active = cuisinePreferences.includes(cuisine);
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {CUISINE_OPTIONS.map((c) => {
+                  const active = cuisines.includes(c);
                   return (
                     <button
-                      key={cuisine}
+                      key={c}
                       type="button"
-                      onClick={() =>
-                        toggleItem(
-                          cuisinePreferences,
-                          setCuisinePreferences,
-                          cuisine
-                        )
-                      }
-                      className={`p-3.5 rounded-xl border text-right text-sm font-medium transition-colors cursor-pointer ${
+                      onClick={() => toggleItem(setCuisines, c)}
+                      className={`p-3.5 rounded-[10px] border text-xs font-semibold text-start transition-colors cursor-pointer ${
                         active
-                          ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
-                          : "bg-white border-[#e5ddd0] text-[#635b52] hover:bg-[#fbf8f3]"
+                          ? "bg-[#E7F2F2] border-[#146C70] text-[#0F5558]"
+                          : "bg-[#FFFDF9] border-[#E5DDD0] text-[#1C201E]"
                       }`}
                     >
-                      {CUISINE_LABELS_FA[cuisine]}
+                      {CUISINE_LABELS_FA[c]}
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </>
           )}
 
-          {/* Step 5: Dietary Pattern */}
           {step === 5 && (
-            <div className="space-y-5">
+            <>
               <div>
-                <h1 className="text-xl font-bold text-[#1d1b19]">
-                  آیا رژیم غذایی خاصی دارید؟
+                <h1 className="text-xl sm:text-2xl font-bold">
+                  آیا الگوی غذایی خاصی دارید؟
                 </h1>
-                <p className="text-sm text-[#635b52] mt-1">
-                  پیشنهادهای برنامه کاملاً مطابق با انتخاب شما فیلتر می‌شوند.
+                <p className="mt-1.5 text-[13px] text-[#545B56]">
+                  انتخاب شما در پیشنهادهای هفتگی کاملاً رعایت می‌شود.
                 </p>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {DIETARY_OPTIONS.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDietary(d)}
+                    className={`p-3.5 rounded-[10px] border text-xs font-semibold text-start transition-colors cursor-pointer ${
+                      dietary === d
+                        ? "bg-[#E7F2F2] border-[#146C70] text-[#0F5558]"
+                        : "bg-[#FFFDF9] border-[#E5DDD0] text-[#1C201E]"
+                    }`}
+                  >
+                    {DIETARY_PATTERN_LABELS_FA[d].label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
 
-              <div className="space-y-2">
-                {DIETARY_OPTIONS.map((pattern) => {
-                  const active = dietaryPattern === pattern;
-                  const info = DIETARY_PATTERN_LABELS_FA[pattern];
+          {step === 6 && (
+            <>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold">
+                  حساسیت غذایی دارید؟
+                </h1>
+                <p className="mt-1.5 text-[13px] text-[#545B56]">
+                  موارد انتخاب‌شده به صورت قطعی از برنامهٔ هفته حذف می‌شوند.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {ALLERGEN_OPTIONS.map((a) => {
+                  const active = allergies.includes(a);
                   return (
                     <button
-                      key={pattern}
+                      key={a}
                       type="button"
-                      onClick={() => setDietaryPattern(pattern)}
-                      className={`w-full p-3.5 rounded-xl border text-right transition-colors cursor-pointer ${
+                      onClick={() => toggleItem(setAllergies, a)}
+                      className={`px-3.5 py-2 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer ${
                         active
-                          ? "bg-[#e6f2f2] border-[#146c70]"
-                          : "bg-white border-[#e5ddd0] hover:bg-[#fbf8f3]"
+                          ? "bg-[#F7ECE7] border-[#B85A3A] text-[#9E3B33]"
+                          : "bg-[#FFFDF9] border-[#E5DDD0] text-[#1C201E]"
                       }`}
                     >
-                      <span className="text-sm font-semibold text-[#1d1b19] block">
-                        {info.label}
-                      </span>
-                      <span className="text-xs text-[#635b52] mt-0.5 block">
-                        {info.description}
-                      </span>
+                      {ALLERGEN_LABELS_FA[a]}
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </>
           )}
 
-          {/* Step 6: Allergies (Strict) */}
-          {step === 6 && (
-            <div className="space-y-4">
-              <div>
-                <h1 className="text-xl font-bold text-[#1d1b19]">
-                  حساسیت یا محدودیت غذایی دارید؟
-                </h1>
-                <p className="text-sm text-[#635b52] mt-1">
-                  این موارد به‌صورت قطعی از تمام پیشنهادها حذف می‌شوند (اختیاری).
-                </p>
-              </div>
-
-              <div className="relative">
-                <Search className="w-4 h-4 text-[#91877c] absolute start-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={allergySearch}
-                  onChange={(e) => setAllergySearch(e.target.value)}
-                  placeholder="جستجوی حساسیت..."
-                  className="w-full h-10 ps-9 pe-3 rounded-xl border border-[#e5ddd0] bg-[#fbf8f3] text-sm focus:outline-none focus:ring-2 focus:ring-[#146c70] focus:bg-white"
-                />
-              </div>
-
-              {filteredAllergens.length === 0 ? (
-                <p className="py-6 text-center text-xs text-[#635b52]">
-                  حساسیتی با این نام پیدا نشد.
-                </p>
-              ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {filteredAllergens.map((allergen) => {
-                    const active = allergies.includes(allergen);
-                    return (
-                      <button
-                        key={allergen}
-                        type="button"
-                        onClick={() =>
-                          toggleItem(allergies, setAllergies, allergen)
-                        }
-                        className={`p-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                          active
-                            ? "bg-[#f8eae4] border-[#b85a3a] text-[#b85a3a]"
-                            : "bg-white border-[#e5ddd0] text-[#635b52] hover:bg-[#fbf8f3]"
-                        }`}
-                      >
-                        {ALLERGEN_LABELS_FA[allergen]}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Step 7: Disliked Ingredients (Searchable + 3D Icons) */}
           {step === 7 && (
-            <div className="space-y-4">
+            <>
               <div>
-                <h1 className="text-xl font-bold text-[#1d1b19]">
-                  کدام مواد غذایی را دوست ندارید؟
+                <h1 className="text-xl sm:text-2xl font-bold">
+                  موادی که دوست ندارید؟ (اختیاری)
                 </h1>
-                <p className="text-sm text-[#635b52] mt-1">
-                  اختیاری — غذاهایی که شامل این مواد باشند پیشنهاد نمی‌شوند.
+                <p className="mt-1.5 text-[13px] text-[#545B56]">
+                  غذاهایی که این مواد را دارند در پیشنهادهای شما قرار نمی‌گیرند.
                 </p>
               </div>
-
-              <div className="relative">
-                <Search className="w-4 h-4 text-[#91877c] absolute start-3 top-1/2 -translate-y-1/2" />
+              <div className="relative flex items-center">
+                <AppIcon
+                  icon={Search}
+                  size="sm"
+                  className="text-[#8A8E88] absolute start-3 pointer-events-none"
+                />
                 <input
                   type="text"
-                  value={dislikeSearch}
-                  onChange={(e) => setDislikeSearch(e.target.value)}
-                  placeholder="جستجوی ماده غذایی (مثلاً قارچ، بادمجان، سیر)..."
-                  className="w-full h-10 ps-9 pe-3 rounded-xl border border-[#e5ddd0] bg-[#fbf8f3] text-sm focus:outline-none focus:ring-2 focus:ring-[#146c70] focus:bg-white"
+                  value={dislikeQuery}
+                  onChange={(e) => setDislikeQuery(e.target.value)}
+                  placeholder="جستجوی ماده اولیه..."
+                  className="w-full h-10 ps-9 pe-3 rounded-[10px] bg-[#FFFDF9] border border-[#E5DDD0] text-sm focus:outline-none focus:border-[#146C70]"
                 />
               </div>
-
-              {filteredIngredients.length === 0 ? (
-                <p className="py-6 text-center text-xs text-[#635b52]">
-                  ماده غذایی با این نام پیدا نشد.
-                </p>
-              ) : (
-                <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pe-1">
-                  {filteredIngredients.map((item) => {
-                    const active = dislikedIngredientIds.includes(item.id);
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() =>
-                          toggleItem(
-                            dislikedIngredientIds,
-                            setDislikedIngredientIds,
-                            item.id
-                          )
-                        }
-                        className={`flex items-center gap-2.5 p-2 rounded-xl border text-right transition-colors cursor-pointer ${
-                          active
-                            ? "bg-[#f8eae4] border-[#b85a3a] text-[#b85a3a]"
-                            : "bg-white border-[#e5ddd0] text-[#635b52] hover:bg-[#fbf8f3]"
-                        }`}
-                      >
-                        <IngredientIcon
-                          ingredientId={item.id}
-                          category={item.category}
-                          alt={item.nameFa}
-                          size="sm"
-                        />
-                        <span className="text-xs sm:text-sm font-medium truncate">
-                          {item.nameFa}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              <p className="text-[11px] text-[#91877c]">
-                برای یافتن سایر اقلام، نام ماده غذایی را در کادر بالا جستجو کنید.
-              </p>
-            </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-64 overflow-y-auto">
+                {filteredIngredients.map((ing) => {
+                  const active = disliked.includes(ing.id);
+                  return (
+                    <button
+                      key={ing.id}
+                      type="button"
+                      onClick={() => toggleItem(setDisliked, ing.id)}
+                      className={`p-2.5 rounded-[10px] border flex items-center gap-2 text-xs font-medium text-start transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#F7ECE7] border-[#B85A3A] text-[#9E3B33]"
+                          : "bg-[#FFFDF9] border-[#E5DDD0] text-[#1C201E]"
+                      }`}
+                    >
+                      <IngredientIcon
+                        ingredientId={ing.id}
+                        category={ing.category}
+                        alt={ing.nameFa}
+                        size="xs"
+                      />
+                      <span className="truncate">{ing.nameFa}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
           )}
 
-          {/* Step 8: Kitchen Equipment */}
           {step === 8 && (
-            <div className="space-y-5">
+            <>
               <div>
-                <h1 className="text-xl font-bold text-[#1d1b19]">
-                  چه وسایل آشپزخانه‌ای دارید؟
+                <h1 className="text-xl sm:text-2xl font-bold">
+                  چه وسایلی در آشپزخانه دارید؟
                 </h1>
-                <p className="text-sm text-[#635b52] mt-1">
-                  فقط غذاهایی پیشنهاد می‌شوند که با وسایل شما قابل پخت باشند.
+                <p className="mt-1.5 text-[13px] text-[#545B56]">
+                  فقط دستورهایی پیشنهاد می‌شوند که با وسایل شما قابل پخت باشند.
                 </p>
               </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {EQUIPMENT_OPTIONS.map((eq) => {
                   const active = equipment.includes(eq);
                   return (
                     <button
                       key={eq}
                       type="button"
-                      onClick={() =>
-                        toggleItem(equipment, setEquipment, eq, true)
-                      }
-                      className={`p-3 rounded-xl border text-right text-sm font-medium transition-colors cursor-pointer ${
+                      onClick={() => toggleItem(setEquipment, eq)}
+                      className={`p-3 rounded-[10px] border text-xs font-semibold text-start transition-colors cursor-pointer ${
                         active
-                          ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
-                          : "bg-white border-[#e5ddd0] text-[#635b52] hover:bg-[#fbf8f3]"
+                          ? "bg-[#E7F2F2] border-[#146C70] text-[#0F5558]"
+                          : "bg-[#FFFDF9] border-[#E5DDD0] text-[#1C201E]"
                       }`}
                     >
                       {EQUIPMENT_LABELS_FA[eq]}
@@ -684,214 +549,164 @@ export function GuidedSetupFlow({
                   );
                 })}
               </div>
-            </div>
+            </>
           )}
 
-          {/* Step 9: Cooking Preferences */}
           {step === 9 && (
-            <div className="space-y-5">
+            <>
               <div>
-                <h1 className="text-xl font-bold text-[#1d1b19]">
-                  زمان و سبک آشپزی چطور باشد؟
+                <h1 className="text-xl sm:text-2xl font-bold">
+                  زمان و سبک آشپزی روزانه
                 </h1>
-                <p className="text-sm text-[#635b52] mt-1">
-                  حداکثر زمان آماده‌سازی و پخت را مشخص کنید.
+                <p className="mt-1.5 text-[13px] text-[#545B56]">
+                  حداکثر زمان آماده‌سازی و پخت که معمولاً در روزهای هفته دارید.
+                </p>
+              </div>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {TIME_LIMIT_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setMaxMinutes(opt.value)}
+                      className={`p-3.5 rounded-[10px] border text-xs font-semibold text-start transition-colors cursor-pointer ${
+                        maxMinutes === opt.value
+                          ? "bg-[#E7F2F2] border-[#146C70] text-[#0F5558]"
+                          : "bg-[#FFFDF9] border-[#E5DDD0] text-[#1C201E]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {DIFFICULTY_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setDifficulty(opt.value)}
+                      className={`p-3 rounded-[10px] border text-xs font-semibold text-center transition-colors cursor-pointer ${
+                        difficulty === opt.value
+                          ? "bg-[#146C70] border-[#146C70] text-[#FFFDF9]"
+                          : "bg-[#FFFDF9] border-[#E5DDD0] text-[#545B56]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {step === 10 && (
+            <>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold">
+                  بودجهٔ خرید هفتگی و اقلام خانه
+                </h1>
+                <p className="mt-1.5 text-[13px] text-[#545B56]">
+                  سقف بودجهٔ خرید هفتگی را مشخص کنید تا برنامهٔ غذایی متناسب چیده شود.
                 </p>
               </div>
 
               <div className="space-y-3">
-                <div>
-                  <span className="text-xs font-semibold text-[#635b52] block mb-2">
-                    حداکثر زمان کل
+                <div className="flex items-baseline justify-between">
+                  <span className="text-xs font-semibold">بودجه هفتگی (تومان)</span>
+                  <span className="text-base font-bold text-[#146C70] tabular-nums">
+                    {formatToman(budget)}
                   </span>
-                  <div className="grid grid-cols-2 gap-2">
-                    {TIME_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.label}
-                        type="button"
-                        onClick={() => setMaxCookTimeMinutes(opt.value)}
-                        className={`p-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                          maxCookTimeMinutes === opt.value
-                            ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
-                            : "bg-white border-[#e5ddd0] text-[#635b52] hover:bg-[#fbf8f3]"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
                 </div>
-
-                <div>
-                  <span className="text-xs font-semibold text-[#635b52] block mb-2">
-                    سختی غذا
-                  </span>
-                  <div className="grid grid-cols-3 gap-2">
-                    {DIFFICULTY_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => setPreferredDifficulty(opt.value)}
-                        className={`p-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                          preferredDifficulty === opt.value
-                            ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
-                            : "bg-white border-[#e5ddd0] text-[#635b52] hover:bg-[#fbf8f3]"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setPreferBatchCooking((v) => !v)}
-                  className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-right transition-colors cursor-pointer ${
-                    preferBatchCooking
-                      ? "bg-[#e6f2f2] border-[#146c70]"
-                      : "bg-white border-[#e5ddd0]"
-                  }`}
-                >
-                  <div>
-                    <span className="text-sm font-semibold text-[#1d1b19] block">
-                      پخت برای دو وعده (باقیمانده غذا)
-                    </span>
-                    <span className="text-xs text-[#635b52]">
-                      در روزهایی که آشپزی نمی‌کنید، غذای روز قبل تکرار شود
-                    </span>
-                  </div>
-                  <span
-                    className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
-                      preferBatchCooking
-                        ? "bg-[#146c70] border-[#146c70] text-white"
-                        : "border-[#d4c9b6] bg-white"
-                    }`}
-                  >
-                    {preferBatchCooking && <Check className="w-3.5 h-3.5" />}
-                  </span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Step 10: Budget & Confirm */}
-          {step === 10 && (
-            <div className="space-y-5">
-              <div>
-                <h1 className="text-xl font-bold text-[#1d1b19]">
-                  بودجه هفتگی و تأیید نهایی
-                </h1>
-                <p className="text-sm text-[#635b52] mt-1">
-                  بودجه تقریبی خرید هفتگی را به تومان وارد کنید.
-                </p>
-              </div>
-
-              <div>
                 <input
-                  type="text"
-                  inputMode="numeric"
-                  dir="ltr"
-                  value={budgetStr}
-                  onChange={(e) =>
-                    setBudgetStr(e.target.value.replace(/[^\d]/g, ""))
-                  }
-                  className="w-full h-12 px-4 rounded-xl border border-[#e5ddd0] bg-[#fbf8f3] text-left text-lg font-bold text-[#1d1b19] focus:outline-none focus:ring-2 focus:ring-[#146c70] focus:bg-white"
-                  placeholder="3500000"
+                  type="number"
+                  step={100000}
+                  min={300000}
+                  value={budget}
+                  onChange={(e) => setBudget(Number(e.target.value) || 0)}
+                  className="w-full h-11 px-3.5 rounded-[10px] bg-[#FFFDF9] border border-[#E5DDD0] text-sm font-bold tabular-nums focus:outline-none focus:border-[#146C70]"
                 />
-                <p className="text-sm font-semibold text-[#146c70] mt-2">
-                  {formatToman(parsedBudget)}
-                </p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-                  {BUDGET_PRESETS.map((preset) => (
+                <div className="flex flex-wrap gap-2">
+                  {BUDGET_PRESETS.map((p) => (
                     <button
-                      key={preset.value}
+                      key={p}
                       type="button"
-                      onClick={() => setBudgetStr(String(preset.value))}
-                      className={`py-2 px-2.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
-                        parsedBudget === preset.value
-                          ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
-                          : "bg-white border-[#e5ddd0] text-[#635b52] hover:bg-[#fbf8f3]"
+                      onClick={() => setBudget(p)}
+                      className={`px-3 py-1.5 rounded-[8px] text-xs font-medium tabular-nums cursor-pointer ${
+                        budget === p
+                          ? "bg-[#146C70] text-[#FFFDF9]"
+                          : "bg-[#F2ECE1] text-[#545B56]"
                       }`}
                     >
-                      {preset.label}
+                      {formatToman(p)}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="divide-y divide-[#e5ddd0] border border-[#e5ddd0] rounded-xl bg-[#fbf8f3] px-4 text-xs sm:text-sm">
-                <div className="py-2.5 flex justify-between">
-                  <span className="text-[#635b52]">خانواده</span>
-                  <span className="font-semibold">
-                    {toPersianDigits(adultsCount)} بزرگسال
-                    {childrenCount > 0
-                      ? ` و ${toPersianDigits(childrenCount)} کودک`
-                      : ""}
-                  </span>
-                </div>
-                <div className="py-2.5 flex justify-between">
-                  <span className="text-[#635b52]">رژیم غذایی</span>
-                  <span className="font-semibold">
-                    {DIETARY_PATTERN_LABELS_FA[dietaryPattern].label}
-                  </span>
-                </div>
-                <div className="py-2.5 flex justify-between">
-                  <span className="text-[#635b52]">وعده‌ها</span>
-                  <span className="font-semibold">
-                    {preferredSlots.map((s) => MEAL_SLOT_LABELS_FA[s]).join("، ")}
-                  </span>
-                </div>
-                <div className="py-2.5 flex justify-between">
-                  <span className="text-[#635b52]">روزهای برنامه</span>
-                  <span className="font-semibold">
-                    {toPersianDigits(planningDays.length)} روز در هفته
-                  </span>
-                </div>
-                <div className="py-2.5 flex justify-between">
-                  <span className="text-[#635b52]">حساسیت و موارد نامطلوب</span>
-                  <span className="font-semibold">
-                    {allergies.length + dislikedIngredientIds.length === 0
-                      ? "ندارد"
-                      : `${toPersianDigits(allergies.length)} حساسیت · ${toPersianDigits(dislikedIngredientIds.length)} مورد نامطلوب`}
-                  </span>
+              <div>
+                <span className="block text-xs font-semibold mb-2">
+                  اقلامی که معمولاً در خانه دارید (اختیاری)
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {pantryCandidates.map((ing) => {
+                    const active = pantry.includes(ing.id);
+                    return (
+                      <button
+                        key={ing.id}
+                        type="button"
+                        onClick={() => toggleItem(setPantry, ing.id)}
+                        className={`px-3 py-1.5 rounded-[8px] border flex items-center gap-1.5 text-xs font-medium cursor-pointer ${
+                          active
+                            ? "bg-[#E7F2F2] border-[#146C70] text-[#0F5558]"
+                            : "bg-[#FFFDF9] border-[#E5DDD0] text-[#545B56]"
+                        }`}
+                      >
+                        <IngredientIcon
+                          ingredientId={ing.id}
+                          category={ing.category}
+                          alt={ing.nameFa}
+                          size="xs"
+                        />
+                        <span>{ing.nameFa}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-            </div>
+            </>
+          )}
+        </div>
+
+        {/* Footer Navigation */}
+        <div className="pt-8 mt-8 border-t border-[#E5DDD0] flex items-center justify-between gap-3">
+          {step > 1 ? (
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => setStep((s) => Math.max(1, s - 1))}
+            >
+              <AppIcon icon={ArrowRight} size="sm" />
+              <span>مرحله قبل</span>
+            </Button>
+          ) : (
+            <div />
           )}
 
-          {/* Navigation Footer */}
-          <div className="flex items-center justify-between gap-3 mt-8 pt-5 border-t border-[#e5ddd0]">
-            {step > 1 ? (
-              <Button
-                variant="ghost"
-                onClick={() => setStep((s) => Math.max(1, s - 1))}
-              >
-                <ArrowRight className="w-4 h-4" />
-                <span>مرحله قبل</span>
-              </Button>
-            ) : (
-              <div />
-            )}
-
-            {step < TOTAL_STEPS ? (
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={() => setStep((s) => Math.min(TOTAL_STEPS, s + 1))}
-              >
-                ادامه
-              </Button>
-            ) : (
-              <Button variant="primary" size="lg" onClick={handleFinish}>
-                ساخت برنامه هفته
-              </Button>
-            )}
-          </div>
+          {step < TOTAL_STEPS ? (
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={() => setStep((s) => Math.min(TOTAL_STEPS, s + 1))}
+            >
+              ادامه
+            </Button>
+          ) : (
+            <Button variant="primary" size="lg" onClick={handleFinish}>
+              ساخت برنامهٔ هفته
+            </Button>
+          )}
         </div>
-      </div>
-
-      <div className="h-4" />
+      </main>
     </div>
   );
 }

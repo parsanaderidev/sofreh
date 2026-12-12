@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import {
   Check,
   Copy,
-  Info,
+  EyeOff,
   Pencil,
   Plus,
   ShoppingBasket,
@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { AppIcon } from "@/components/ui/AppIcon";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { IngredientIcon } from "@/components/ui/IngredientIcon";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
@@ -53,6 +52,8 @@ const MANUAL_UNITS: MeasurementUnit[] = [
   "gram",
   "liter",
   "milliliter",
+  "tablespoon",
+  "cup",
   "bunch",
 ];
 
@@ -79,298 +80,271 @@ export function GroceryListView({
   onCopyList,
   onGoToPlanner,
 }: GroceryListViewProps) {
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [hideChecked, setHideChecked] = useState(false);
-  const [manualName, setManualName] = useState("");
-  const [manualCategory, setManualCategory] =
-    useState<IngredientCategory>("other");
-  const [manualQuantity, setManualQuantity] = useState("1");
-  const [manualUnit, setManualUnit] = useState<MeasurementUnit>("piece");
-  const [manualCost, setManualCost] = useState("");
-
+  const [hidePantry, setHidePantry] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newQty, setNewQty] = useState("1");
+  const [newUnit, setNewUnit] = useState<MeasurementUnit>("piece");
+  const [newCategory, setNewCategory] = useState<IngredientCategory>("other");
+  const [newPrice, setNewPrice] = useState("");
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [priceDraft, setPriceDraft] = useState("");
+
+  const visibleItems = useMemo(() => {
+    if (!hidePantry) return items;
+    return items.filter(
+      (item) => !item.ingredientId || !pantryStaples.includes(item.ingredientId)
+    );
+  }, [items, hidePantry, pantryStaples]);
 
   const grouped = useMemo(() => {
     const map = new Map<IngredientCategory, AggregatedGroceryItem[]>();
     for (const cat of INGREDIENT_CATEGORY_ORDER) {
       map.set(cat, []);
     }
-    for (const item of items) {
-      if (hideChecked && item.checked) continue;
-      const list = map.get(item.category);
-      if (list) list.push(item);
+    for (const item of visibleItems) {
+      const bucket = map.get(item.category) ?? [];
+      bucket.push(item);
+      map.set(item.category, bucket);
     }
-    return INGREDIENT_CATEGORY_ORDER.map((cat) => ({
-      category: cat,
-      label: INGREDIENT_CATEGORY_LABELS_FA[cat],
-      items: map.get(cat) ?? [],
-    })).filter((g) => g.items.length > 0);
-  }, [items, hideChecked]);
+    return Array.from(map.entries()).filter(([, list]) => list.length > 0);
+  }, [visibleItems]);
 
-  const totalCost = useMemo(() => calculateGroceryTotal(items), [items]);
-  const checkedCount = items.filter((i) => i.checked).length;
+  const remainingCount = useMemo(
+    () => visibleItems.filter((i) => !i.checked).length,
+    [visibleItems]
+  );
 
-  const handleAddManualSubmit = (e: React.FormEvent) => {
+  const estimatedTotal = useMemo(
+    () => calculateGroceryTotal(visibleItems),
+    [visibleItems]
+  );
+
+  const handleAddManual = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = manualName.trim();
+    const trimmed = newName.trim();
     if (!trimmed) return;
-    const qty = Math.max(0.1, Number(manualQuantity) || 1);
-    const cost = Math.max(0, Number(manualCost.replace(/[^\d]/g, "")) || 0);
+    const parsedQty = Math.max(0.1, Number(newQty) || 1);
+    const parsedPrice = Math.max(0, Number(newPrice) || 0);
     onAddManualItem({
       nameFa: trimmed,
-      category: manualCategory,
-      quantity: qty,
-      unit: manualUnit,
-      estimatedCostToman: cost,
+      quantity: parsedQty,
+      unit: newUnit,
+      category: newCategory,
+      estimatedCostToman: parsedPrice,
     });
-    setManualName("");
-    setManualQuantity("1");
-    setManualCost("");
-    setShowAddForm(false);
-  };
-
-  const startEditPrice = (ingredientId: string) => {
-    const catalogItem = INGREDIENT_CATALOG_MAP.get(ingredientId);
-    if (!catalogItem) return;
-    const current = getEffectiveUnitPrice(catalogItem, customPricesToman);
-    setEditingPriceId(ingredientId);
-    setPriceDraft(String(current));
-  };
-
-  const commitPriceEdit = (ingredientId: string) => {
-    const parsed = Number(priceDraft.replace(/[^\d]/g, ""));
-    if (Number.isFinite(parsed) && parsed >= 0) {
-      onUpdateIngredientPrice(ingredientId, parsed);
-    }
-    setEditingPriceId(null);
+    setNewName("");
+    setNewQty("1");
+    setNewPrice("");
   };
 
   const handleCopy = async () => {
-    const lines: string[] = ["لیست خرید سفره:"];
-    for (const g of grouped) {
-      lines.push(`\n• ${g.label}:`);
-      for (const item of g.items) {
-        if (item.checked) continue;
-        lines.push(
-          `  - ${item.nameFa} (${formatQuantityWithUnitFa(item.quantity, item.unit)})`
-        );
-      }
-    }
+    const lines = grouped.flatMap(([cat, catItems]) => [
+      `• ${INGREDIENT_CATEGORY_LABELS_FA[cat]}:`,
+      ...catItems.map(
+        (i) =>
+          `  ${i.checked ? "[x]" : "[ ]"} ${i.nameFa} — ${formatQuantityWithUnitFa(
+            i.quantity,
+            i.unit
+          )}`
+      ),
+    ]);
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
-      onCopyList();
     } catch {
-      onCopyList();
+      // Clipboard may be restricted; still notify caller
     }
+    onCopyList();
   };
 
   return (
-    <div className="space-y-6">
-      {/* Editorial Market Ledger Header */}
-      <header className="space-y-3 pb-4 border-b border-[#e5ddd0]">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#1d1b19]">
-              لیست خرید و بازارچه
-            </h1>
-            <p className="text-xs sm:text-sm text-[#635b52] mt-0.5">
-              برآورد سبد:{" "}
-              <strong className="text-[#1d1b19]">
-                {formatToman(totalCost)}
-              </strong>{" "}
-              <span className="text-[#91877c]">
-                (بودجه: {formatToman(budgetSummary.weeklyBudgetToman)})
-              </span>{" "}
-              ·{" "}
-              <span
-                className={
-                  budgetSummary.isOverBudget
-                    ? "text-[#b85a3a] font-semibold"
-                    : "text-[#146c70] font-semibold"
-                }
-              >
-                {budgetSummary.isOverBudget
-                  ? `بیشتر از بودجه: ${formatToman(Math.abs(budgetSummary.remainingToman))}`
-                  : `مانده: ${formatToman(budgetSummary.remainingToman)}`}
-              </span>
-            </p>
-          </div>
+    <div className="space-y-7">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-[26px] font-bold text-[#1C201E] tracking-tight">
+            فهرست خرید هفته
+          </h1>
+          <p className="mt-1 text-[13px] text-[#545B56] tabular-nums">
+            {toPersianDigits(remainingCount)} قلم باقی‌مانده از{" "}
+            {toPersianDigits(visibleItems.length)} قلم · برآورد:{" "}
+            <span className="font-semibold text-[#1C201E]">
+              {formatToman(estimatedTotal)}
+            </span>
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {items.length > 0 && (
-              <Button variant="secondary" size="sm" onClick={handleCopy}>
-                <AppIcon icon={Copy} size="sm" />
-                <span>کپی لیست</span>
-              </Button>
-            )}
-            {checkedCount > 0 && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setHideChecked((v) => !v)}
-              >
-                {hideChecked ? "نمایش همه" : "پنهان‌کردن خریده‌شده‌ها"}
-              </Button>
-            )}
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => setShowAddForm((v) => !v)}
+        <div className="flex flex-wrap items-center gap-2">
+          {pantryStaples.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setHidePantry((p) => !p)}
+              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] border text-xs font-medium transition-colors cursor-pointer ${
+                hidePantry
+                  ? "bg-[#E7F2F2] border-[#146C70] text-[#0F5558]"
+                  : "bg-[#FFFDF9] border-[#E5DDD0] text-[#545B56] hover:border-[#D4C9B6]"
+              }`}
             >
-              <AppIcon icon={Plus} size="md" />
-              <span>افزودن دستی</span>
-            </Button>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#635b52]">
-          <span className="inline-flex items-center gap-1.5">
-            <AppIcon icon={Info} size="sm" className="text-[#146c70]" />
-            قیمت‌ها تقریبی است؛ برای تغییر قیمت هر قلم روی مداد کنار آن بزنید.
-          </span>
-          <span>
-            {toPersianDigits(checkedCount)} از {toPersianDigits(items.length)}{" "}
-            قلم خریده شده
-          </span>
-        </div>
-
-        {/* Manual Item Form (with custom Select) */}
-        {showAddForm && (
-          <form
-            onSubmit={handleAddManualSubmit}
-            className="mt-2 p-4 rounded-xl bg-[#ffffff] border border-[#e5ddd0] grid grid-cols-1 sm:grid-cols-5 gap-2.5"
-          >
-            <input
-              type="text"
-              required
-              value={manualName}
-              onChange={(e) => setManualName(e.target.value)}
-              placeholder="نام قلم (مثلاً چای یا دستمال)"
-              className="sm:col-span-2 h-9 px-3 rounded-lg border border-[#e5ddd0] bg-[#fbf8f3] text-sm focus:outline-none focus:ring-2 focus:ring-[#146c70] focus:bg-[#ffffff]"
-            />
-            <Select
-              value={manualCategory}
-              onChange={setManualCategory}
-              options={CATEGORY_OPTIONS}
-              ariaLabel="دسته‌بندی"
-            />
-            <div className="flex gap-1.5">
-              <input
-                type="number"
-                min="0.1"
-                step="0.1"
-                aria-label="مقدار"
-                value={manualQuantity}
-                onChange={(e) => setManualQuantity(e.target.value)}
-                className="w-16 h-9 px-2 rounded-lg border border-[#e5ddd0] bg-[#ffffff] text-sm text-center focus:outline-none focus:ring-2 focus:ring-[#146c70]"
-              />
-              <Select
-                value={manualUnit}
-                onChange={setManualUnit}
-                options={UNIT_OPTIONS}
-                ariaLabel="واحد"
-                className="flex-1"
-              />
-            </div>
-            <div className="flex gap-1.5">
-              <input
-                type="text"
-                inputMode="numeric"
-                dir="ltr"
-                value={manualCost}
-                onChange={(e) =>
-                  setManualCost(e.target.value.replace(/[^\d]/g, ""))
-                }
-                placeholder="قیمت (تومان)"
-                className="flex-1 h-9 px-2.5 rounded-lg border border-[#e5ddd0] bg-[#ffffff] text-xs text-left focus:outline-none focus:ring-2 focus:ring-[#146c70]"
-              />
-              <Button type="submit" size="sm" variant="primary">
-                ثبت
-              </Button>
-            </div>
-          </form>
-        )}
-      </header>
-
-      {/* Empty State */}
-      {items.length === 0 ? (
-        <Card padding="lg" className="text-center py-10">
-          <AppIcon
-            icon={ShoppingBasket}
-            size="lg"
-            className="text-[#91877c] mx-auto mb-2 opacity-75"
-          />
-          <h2 className="text-sm font-bold text-[#1d1b19]">
-            لیست خرید شما هنوز خالی است
-          </h2>
-          <p className="text-xs text-[#635b52] mt-1 mb-4">
-            وقتی غذاهای هفته را بچینید، مواد لازم به‌طور خودکار اینجا جمع می‌شوند.
-          </p>
-          <Button variant="primary" size="sm" onClick={onGoToPlanner}>
-            رفتن به برنامه هفته
-          </Button>
-        </Card>
-      ) : grouped.length === 0 ? (
-        <Card padding="lg" className="text-center">
-          <p className="text-sm font-bold text-[#1d1b19]">
-            همهٔ خریدها انجام شده است
-          </p>
+              <AppIcon icon={EyeOff} size="xs" />
+              <span>مخفی‌کردن اقلام خانه</span>
+            </button>
+          )}
           <Button
             variant="secondary"
-            size="sm"
-            className="mt-3"
-            onClick={() => setHideChecked(false)}
+            size="md"
+            onClick={handleCopy}
+            disabled={visibleItems.length === 0}
           >
-            نمایش همه اقلام
+            <AppIcon icon={Copy} size="sm" />
+            <span>کپی فهرست</span>
           </Button>
-        </Card>
+        </div>
+      </div>
+
+      {/* Subtle Budget Line */}
+      <div className="border-b border-[#E5DDD0] pb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-[#545B56]">
+          بودجهٔ هفتگی:{" "}
+          <strong className="text-[#1C201E] tabular-nums">
+            {formatToman(budgetSummary.weeklyBudgetToman)}
+          </strong>
+        </span>
+        <span
+          className={`font-semibold tabular-nums ${
+            budgetSummary.isOverBudget ? "text-[#B85A3A]" : "text-[#146C70]"
+          }`}
+        >
+          {budgetSummary.isOverBudget
+            ? `${formatToman(Math.abs(budgetSummary.remainingToman))} بیش از بودجه`
+            : `${formatToman(budgetSummary.remainingToman)} مانده از بودجه`}
+        </span>
+      </div>
+
+      {/* Add Manual Item */}
+      <form
+        onSubmit={handleAddManual}
+        className="p-4 rounded-[12px] bg-[#F2ECE1]/60 border border-[#E5DDD0] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
+      >
+        <div className="sm:col-span-4">
+          <label className="block text-[11px] font-medium text-[#545B56] mb-1">
+            افزودن قلم دستی
+          </label>
+          <input
+            type="text"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="مثلاً نان سنگک یا چای..."
+            className="w-full h-9 px-3 rounded-[10px] bg-[#FFFDF9] border border-[#E5DDD0] text-[13px] text-[#1C201E] placeholder:text-[#8A8E88] focus:outline-none focus:border-[#146C70]"
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className="block text-[11px] font-medium text-[#545B56] mb-1">
+            مقدار
+          </label>
+          <input
+            type="number"
+            min="0.1"
+            step="0.1"
+            value={newQty}
+            onChange={(e) => setNewQty(e.target.value)}
+            className="w-full h-9 px-3 rounded-[10px] bg-[#FFFDF9] border border-[#E5DDD0] text-[13px] text-[#1C201E] tabular-nums focus:outline-none focus:border-[#146C70]"
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className="block text-[11px] font-medium text-[#545B56] mb-1">
+            واحد
+          </label>
+          <Select<MeasurementUnit>
+            value={newUnit}
+            onChange={setNewUnit}
+            options={UNIT_OPTIONS}
+            ariaLabel="واحد اندازه‌گیری"
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className="block text-[11px] font-medium text-[#545B56] mb-1">
+            دسته
+          </label>
+          <Select<IngredientCategory>
+            value={newCategory}
+            onChange={setNewCategory}
+            options={CATEGORY_OPTIONS}
+            ariaLabel="دسته‌بندی خرید"
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <Button type="submit" variant="primary" size="md" className="w-full">
+            <AppIcon icon={Plus} size="sm" />
+            <span>افزودن</span>
+          </Button>
+        </div>
+      </form>
+
+      {/* Empty State */}
+      {grouped.length === 0 ? (
+        <div className="py-16 text-center space-y-3 border-t border-[#E5DDD0]">
+          <div className="w-12 h-12 mx-auto rounded-[12px] bg-[#F2ECE1] flex items-center justify-center text-[#146C70]">
+            <AppIcon icon={ShoppingBasket} size="lg" />
+          </div>
+          <p className="text-sm font-semibold text-[#1C201E]">
+            فهرست خرید خالی است
+          </p>
+          <p className="text-xs text-[#545B56]">
+            برای ساخت خودکار فهرست خرید، ابتدا وعده‌های هفته را بچینید.
+          </p>
+          <Button variant="primary" size="md" onClick={onGoToPlanner}>
+            رفتن به برنامه هفته
+          </Button>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {grouped.map((group) => (
-            <Card key={group.category} padding="none" className="overflow-hidden">
-              <div className="px-4 py-3 bg-[#f3ede2]/55 border-b border-[#e5ddd0] flex items-center justify-between">
-                <h2 className="text-sm font-bold text-[#1d1b19]">
-                  {group.label}
+        <div className="space-y-7">
+          {grouped.map(([cat, catItems]) => (
+            <section key={cat} aria-label={INGREDIENT_CATEGORY_LABELS_FA[cat]}>
+              <div className="flex items-center justify-between pb-2 border-b border-[#E5DDD0]">
+                <h2 className="text-sm font-bold text-[#1C201E]">
+                  {INGREDIENT_CATEGORY_LABELS_FA[cat]}
                 </h2>
-                <span className="text-xs text-[#635b52]">
-                  {toPersianDigits(group.items.length)} قلم
+                <span className="text-[11px] text-[#8A8E88] tabular-nums">
+                  {toPersianDigits(catItems.length)} قلم
                 </span>
               </div>
 
-              <ul className="divide-y divide-[#e5ddd0]">
-                {group.items.map((item) => {
-                  const isEditingThis =
-                    item.source === "plan" &&
-                    item.ingredientId &&
-                    editingPriceId === item.ingredientId;
-                  const catalogItem = item.ingredientId
+              <div className="divide-y divide-[#E5DDD0]/80">
+                {catItems.map((item) => {
+                  const catalog = item.ingredientId
                     ? INGREDIENT_CATALOG_MAP.get(item.ingredientId)
                     : undefined;
+                  const unitPrice = catalog
+                    ? getEffectiveUnitPrice(catalog, customPricesToman)
+                    : 0;
+                  const isEditingPrice =
+                    item.ingredientId && editingPriceId === item.ingredientId;
 
                   return (
-                    <li
+                    <div
                       key={item.key}
-                      className={`px-4 py-3 flex items-center justify-between gap-3 transition-colors ${
-                        item.checked ? "bg-[#fbf8f3]/80" : "bg-[#ffffff]"
+                      className={`py-3 flex items-center justify-between gap-3 transition-opacity ${
+                        item.checked ? "opacity-55" : ""
                       }`}
                     >
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={item.checked}
-                        onClick={() => onToggleItem(item.key)}
-                        className="flex items-center gap-3 min-w-0 flex-1 text-right cursor-pointer"
-                      >
-                        <span
-                          className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                      <div className="flex items-center gap-3 min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => onToggleItem(item.key)}
+                          aria-label={`تیک‌زدن ${item.nameFa}`}
+                          className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                             item.checked
-                              ? "bg-[#146c70] border-[#146c70] text-[#ffffff]"
-                              : "bg-[#ffffff] border-[#d4c9b6]"
+                              ? "bg-[#146C70] border-[#146C70] text-[#FFFDF9]"
+                              : "bg-[#FFFDF9] border-[#D4C9B6] hover:border-[#146C70]"
                           }`}
                         >
-                          {item.checked && <AppIcon icon={Check} size="sm" />}
-                        </span>
+                          {item.checked && (
+                            <Check strokeWidth={2.2} className="w-3 h-3" />
+                          )}
+                        </button>
 
                         <IngredientIcon
                           ingredientId={item.ingredientId}
@@ -380,137 +354,79 @@ export function GroceryListView({
                         />
 
                         <div className="min-w-0">
-                          <p
-                            className={`text-sm font-medium truncate ${
-                              item.checked
-                                ? "line-through text-[#91877c]"
-                                : "text-[#1d1b19]"
+                          <span
+                            className={`block text-[13px] font-semibold text-[#1C201E] truncate ${
+                              item.checked ? "line-through" : ""
                             }`}
                           >
                             {item.nameFa}
-                          </p>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#635b52] mt-0.5">
-                            <span>
-                              {formatQuantityWithUnitFa(
-                                item.quantity,
-                                item.unit
-                              )}
-                            </span>
-                            {item.source === "plan" && item.recipeCount > 1 && (
-                              <span className="px-1.5 py-0.5 rounded-md bg-[#f3ede2] text-[10px] text-[#635b52]">
-                                در {toPersianDigits(item.recipeCount)} غذا
-                              </span>
-                            )}
-                            {item.ingredientId &&
-                              pantryStaples.includes(item.ingredientId) && (
-                                <span className="px-1.5 py-0.5 rounded-md bg-[#eaf1eb] text-[10px] text-[#4f7356]">
-                                  در منزل موجود
-                                </span>
-                              )}
-                            {item.source === "manual" && (
-                              <span className="px-1.5 py-0.5 rounded-md bg-[#f8eae4] text-[10px] text-[#b85a3a]">
-                                دستی
-                              </span>
-                            )}
-                          </div>
+                          </span>
+                          <span className="block text-xs text-[#545B56] tabular-nums">
+                            {formatQuantityWithUnitFa(item.quantity, item.unit)}
+                          </span>
                         </div>
-                      </button>
+                      </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {isEditingThis && item.ingredientId && catalogItem ? (
-                          <div className="flex items-center gap-1">
-                            <span className="text-[10px] text-[#635b52] hidden sm:inline">
-                              هر {UNIT_LABELS_FA[catalogItem.defaultUnit]}:
-                            </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {isEditingPrice && item.ingredientId ? (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const val = Math.max(0, Number(priceDraft) || 0);
+                              onUpdateIngredientPrice(item.ingredientId!, val);
+                              setEditingPriceId(null);
+                            }}
+                            className="flex items-center gap-1"
+                          >
                             <input
-                              type="text"
-                              inputMode="numeric"
-                              dir="ltr"
+                              type="number"
                               value={priceDraft}
-                              onChange={(e) =>
-                                setPriceDraft(
-                                  e.target.value.replace(/[^\d]/g, "")
-                                )
-                              }
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                  commitPriceEdit(item.ingredientId!);
-                                } else if (e.key === "Escape") {
-                                  setEditingPriceId(null);
-                                }
-                              }}
-                              className="w-20 h-7 px-2 rounded-md border border-[#146c70] text-xs text-left focus:outline-none"
-                              aria-label={`قیمت هر ${UNIT_LABELS_FA[catalogItem.defaultUnit]} به تومان`}
+                              onChange={(e) => setPriceDraft(e.target.value)}
+                              className="w-24 h-7 px-2 text-xs rounded-[6px] bg-[#FFFDF9] border border-[#146C70] tabular-nums focus:outline-none"
                               autoFocus
                             />
-                            <Button
-                              size="sm"
-                              variant="primary"
-                              onClick={() =>
-                                commitPriceEdit(item.ingredientId!)
-                              }
-                            >
+                            <Button type="submit" size="sm" variant="primary">
                               ثبت
                             </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setEditingPriceId(null)}
-                            >
-                              انصراف
-                            </Button>
-                          </div>
+                          </form>
                         ) : (
                           <>
-                            {item.estimatedCostToman !== null &&
-                            item.estimatedCostToman > 0 ? (
-                              <span className="text-xs font-semibold text-[#635b52]">
-                                {formatToman(item.estimatedCostToman)}
-                              </span>
-                            ) : (
-                              <span className="text-[11px] text-[#91877c]">
-                                —
-                              </span>
-                            )}
-
-                            {item.source === "plan" &&
-                              item.ingredientId &&
-                              catalogItem &&
-                              catalogItem.defaultUnit !== "pinch" &&
-                              item.estimatedCostToman !== null && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    startEditPrice(item.ingredientId!)
-                                  }
-                                  title={`ویرایش قیمت واحد (${UNIT_LABELS_FA[catalogItem.defaultUnit]})`}
-                                  aria-label={`ویرایش قیمت ${item.nameFa}`}
-                                  className="p-1 rounded-md text-[#91877c] hover:text-[#146c70] hover:bg-[#f3ede2] cursor-pointer"
-                                >
-                                  <AppIcon icon={Pencil} size="sm" />
-                                </button>
-                              )}
-
-                            {item.source === "manual" && item.manualId && (
+                            <span className="text-xs font-semibold text-[#1C201E] tabular-nums">
+                              {item.estimatedCostToman !== null
+                                ? formatToman(item.estimatedCostToman)
+                                : "—"}
+                            </span>
+                            {item.ingredientId && catalog && (
                               <button
                                 type="button"
-                                onClick={() =>
-                                  onRemoveManualItem(item.manualId!)
-                                }
-                                aria-label={`حذف ${item.nameFa}`}
-                                className="p-1 rounded-md text-[#91877c] hover:text-[#9e3b33] hover:bg-[#fbeceb] cursor-pointer"
+                                onClick={() => {
+                                  setEditingPriceId(item.ingredientId!);
+                                  setPriceDraft(String(unitPrice));
+                                }}
+                                aria-label={`ویرایش قیمت ${item.nameFa}`}
+                                className="p-1.5 rounded-[7px] text-[#8A8E88] hover:text-[#146C70] hover:bg-[#F2ECE1] transition-colors cursor-pointer"
                               >
-                                <AppIcon icon={Trash2} size="sm" />
+                                <AppIcon icon={Pencil} size="xs" />
+                              </button>
+                            )}
+                            {item.manualId && (
+                              <button
+                                type="button"
+                                onClick={() => onRemoveManualItem(item.manualId!)}
+                                aria-label={`حذف ${item.nameFa}`}
+                                className="p-1.5 rounded-[7px] text-[#8A8E88] hover:text-[#B85A3A] hover:bg-[#F7ECE7] transition-colors cursor-pointer"
+                              >
+                                <AppIcon icon={Trash2} size="xs" />
                               </button>
                             )}
                           </>
                         )}
                       </div>
-                    </li>
+                    </div>
                   );
                 })}
-              </ul>
-            </Card>
+              </div>
+            </section>
           ))}
         </div>
       )}

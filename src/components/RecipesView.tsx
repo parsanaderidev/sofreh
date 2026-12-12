@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { AlertTriangle, Clock, Search, X } from "lucide-react";
 import { AppIcon } from "@/components/ui/AppIcon";
+import { Badge } from "@/components/ui/Badge";
 import { MealIllustration } from "@/components/ui/MealIllustration";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
@@ -46,120 +47,109 @@ export function RecipesView({
 }: RecipesViewProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | RecipeCategory>("all");
+  const [sortMode, setSortMode] = useState<SortMode>("default");
   const [onlyCompatible, setOnlyCompatible] = useState(false);
-  const [sortBy, setSortBy] = useState<SortMode>("default");
 
-  const filteredRecipes = useMemo(() => {
-    const q = query.trim();
-    const list = RECIPES.filter((recipe) => {
-      if (
-        onlyCompatible &&
-        !isRecipeAllowedForHousehold(recipe, household, INGREDIENT_CATALOG_MAP)
-      ) {
+  const recipesWithMeta = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = RECIPES.filter((r) => {
+      if (category !== "all" && r.category !== category) return false;
+      if (q && !r.nameFa.toLowerCase().includes(q) && !r.descriptionFa.toLowerCase().includes(q)) {
         return false;
       }
-      if (category !== "all" && recipe.category !== category) return false;
-      if (!q) return true;
-      if (recipe.nameFa.includes(q) || recipe.descriptionFa.includes(q)) {
-        return true;
+      if (onlyCompatible && !isRecipeAllowedForHousehold(r, household, INGREDIENT_CATALOG_MAP)) {
+        return false;
       }
-      return recipe.ingredients.some((ing) =>
-        INGREDIENT_CATALOG_MAP.get(ing.ingredientId)?.nameFa.includes(q)
-      );
-    });
+      return true;
+    }).map((r) => ({
+      recipe: r,
+      cost: calculateRecipeCost(
+        r,
+        household.membersCount,
+        INGREDIENT_CATALOG_MAP,
+        customPricesToman
+      ),
+      totalMinutes: r.prepTimeMinutes + r.cookTimeMinutes,
+      allowed: isRecipeAllowedForHousehold(r, household, INGREDIENT_CATALOG_MAP),
+    }));
 
-    if (sortBy === "cheapest") {
-      return [...list].sort(
-        (a, b) =>
-          calculateRecipeCost(
-            a,
-            household.membersCount,
-            INGREDIENT_CATALOG_MAP,
-            customPricesToman
-          ) -
-          calculateRecipeCost(
-            b,
-            household.membersCount,
-            INGREDIENT_CATALOG_MAP,
-            customPricesToman
-          )
-      );
+    if (sortMode === "cheapest") {
+      list.sort((a, b) => a.cost - b.cost);
+    } else if (sortMode === "fastest") {
+      list.sort((a, b) => a.totalMinutes - b.totalMinutes);
     }
-    if (sortBy === "fastest") {
-      return [...list].sort(
-        (a, b) =>
-          a.prepTimeMinutes +
-          a.cookTimeMinutes -
-          (b.prepTimeMinutes + b.cookTimeMinutes)
-      );
-    }
+
     return list;
-  }, [query, category, onlyCompatible, sortBy, household, customPricesToman]);
+  }, [query, category, sortMode, onlyCompatible, household, customPricesToman]);
 
   return (
-    <div className="space-y-6">
-      {/* Editorial Header & Toolbar */}
-      <header className="space-y-4 pb-4 border-b border-[#e5ddd0]">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#1d1b19]">
-              دستور غذاها
-            </h1>
-            <p className="text-xs sm:text-sm text-[#635b52] mt-0.5">
-              {toPersianDigits(filteredRecipes.length)} غذا · برآورد هزینه برای{" "}
+    <div className="space-y-7">
+      {/* Editorial Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-[26px] font-bold text-[#1C201E] tracking-tight">
+            کتابچهٔ دستور غذاها
+          </h1>
+          <p className="mt-1 text-[13px] text-[#545B56]">
+            {toPersianDigits(recipesWithMeta.length)} غذای منتخب با برآورد هزینه برای{" "}
+            <span className="font-semibold text-[#1C201E] tabular-nums">
               {toPersianDigits(household.membersCount)} نفر
-            </p>
+            </span>
+          </p>
+        </div>
+      </div>
+
+      {/* Search, Sort & Filter Controls */}
+      <div className="space-y-3.5">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="relative flex-1 flex items-center">
+            <AppIcon
+              icon={Search}
+              size="sm"
+              className="text-[#8A8E88] absolute start-3 pointer-events-none"
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="جستجوی نام غذا یا مادهٔ اولیه..."
+              className="w-full h-9 ps-9 pe-8 rounded-[10px] bg-[#FFFDF9] border border-[#E5DDD0] text-[13px] text-[#1C201E] placeholder:text-[#8A8E88] focus:outline-none focus:border-[#146C70]"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="پاک‌کردن جستجو"
+                className="absolute end-2.5 text-[#8A8E88] hover:text-[#1C201E] cursor-pointer"
+              >
+                <AppIcon icon={X} size="xs" />
+              </button>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 sm:w-60">
-              <AppIcon
-                icon={Search}
-                size="md"
-                className="text-[#91877c] absolute start-3 top-1/2 -translate-y-1/2"
-              />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="جستجوی غذا یا ماده اولیه..."
-                className="w-full h-9 ps-9 pe-8 rounded-lg border border-[#e5ddd0] bg-[#ffffff] text-sm focus:outline-none focus:ring-2 focus:ring-[#146c70]"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="پاک‌کردن جستجو"
-                  className="absolute end-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-[#91877c] hover:text-[#1d1b19] cursor-pointer"
-                >
-                  <AppIcon icon={X} size="sm" />
-                </button>
-              )}
-            </div>
-
-            <Select
-              value={sortBy}
-              onChange={setSortBy}
+          <div className="flex items-center gap-2">
+            <Select<SortMode>
+              value={sortMode}
+              onChange={setSortMode}
               options={SORT_OPTIONS}
-              ariaLabel="مرتب‌سازی"
               className="w-44"
+              ariaLabel="مرتب‌سازی دستورها"
             />
-
             <button
               type="button"
-              onClick={() => setOnlyCompatible((v) => !v)}
-              className={`h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              onClick={() => setOnlyCompatible((p) => !p)}
+              className={`h-9 px-3 rounded-[10px] border text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                 onlyCompatible
-                  ? "bg-[#e6f2f2] border-[#146c70] text-[#0f5558]"
-                  : "bg-[#ffffff] border-[#e5ddd0] text-[#635b52] hover:bg-[#f3ede2]"
+                  ? "bg-[#E7F2F2] border-[#146C70] text-[#0F5558]"
+                  : "bg-[#FFFDF9] border-[#E5DDD0] text-[#545B56] hover:border-[#D4C9B6]"
               }`}
             >
-              متناسب با تنظیمات سفره
+              سازگار با خانواده
             </button>
           </div>
         </div>
 
-        {/* Category Filter Tabs */}
+        {/* Category Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           {CATEGORIES.map((cat) => {
             const active = category === cat;
@@ -168,102 +158,75 @@ export function RecipesView({
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border transition-colors cursor-pointer ${
+                className={`shrink-0 px-3 py-1.5 rounded-[8px] text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#146c70] text-[#ffffff] border-[#146c70]"
-                    : "bg-[#ffffff] text-[#635b52] border-[#e5ddd0] hover:bg-[#f3ede2]"
+                    ? "bg-[#146C70] text-[#FFFDF9]"
+                    : "bg-[#F2ECE1]/70 text-[#545B56] hover:bg-[#F2ECE1] hover:text-[#1C201E]"
                 }`}
               >
-                {cat === "all" ? "همه غذاها" : RECIPE_CATEGORY_LABELS_FA[cat]}
+                {cat === "all" ? "همه" : RECIPE_CATEGORY_LABELS_FA[cat]}
               </button>
             );
           })}
         </div>
-      </header>
+      </div>
 
-      {/* Grid */}
-      {filteredRecipes.length === 0 ? (
-        <div className="bg-[#ffffff] border border-[#e5ddd0] rounded-xl p-10 text-center">
-          <p className="text-sm font-semibold text-[#1d1b19]">
-            غذایی مطابق با فیلترهای شما پیدا نشد
-          </p>
-          <p className="text-xs text-[#635b52] mt-1">
-            عبارت دیگری امتحان کنید یا دسته‌بندی را روی «همه غذاها» بگذارید.
+      {/* Editorial Recipe Grid — floating 3D illustrations, hairline separators */}
+      {recipesWithMeta.length === 0 ? (
+        <div className="py-14 text-center border-t border-[#E5DDD0]">
+          <p className="text-sm font-medium text-[#545B56]">
+            غذایی با این فیلتر پیدا نشد.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredRecipes.map((recipe) => {
-            const cost = calculateRecipeCost(
-              recipe,
-              household.membersCount,
-              INGREDIENT_CATALOG_MAP,
-              customPricesToman
-            );
-            const compatible = isRecipeAllowedForHousehold(
-              recipe,
-              household,
-              INGREDIENT_CATALOG_MAP
-            );
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-8 border-t border-[#E5DDD0] pt-6">
+          {recipesWithMeta.map(({ recipe, cost, totalMinutes, allowed }) => (
+            <button
+              key={recipe.id}
+              type="button"
+              onClick={() => onSelectRecipe(recipe)}
+              className="group text-start flex flex-col pb-5 border-b border-[#E5DDD0] hover:border-[#146C70]/50 transition-colors cursor-pointer"
+            >
+              <div className="flex items-center justify-center py-3">
+                <MealIllustration
+                  src={recipe.image}
+                  fallbackKey={recipe.illustrationKey}
+                  alt={recipe.nameFa}
+                  size="card"
+                  className="group-hover:scale-[1.04] transition-transform duration-200"
+                />
+              </div>
 
-            return (
-              <button
-                key={recipe.id}
-                type="button"
-                onClick={() => onSelectRecipe(recipe)}
-                className="group text-right bg-[#ffffff] border border-[#e5ddd0] hover:border-[#d4c9b6] rounded-xl overflow-hidden flex flex-col transition-colors cursor-pointer"
-              >
-                <div className="w-full relative">
-                  <MealIllustration
-                    src={recipe.image}
-                    fallbackKey={recipe.illustrationKey}
-                    alt={recipe.nameFa}
-                    size="card"
-                  />
-                  <span className="absolute top-2.5 start-2.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#ffffff]/95 text-[#1d1b19] border border-[#e5ddd0]">
-                    {RECIPE_CATEGORY_LABELS_FA[recipe.category]}
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <Badge variant="neutral">
+                  {RECIPE_CATEGORY_LABELS_FA[recipe.category]}
+                </Badge>
+                {!allowed && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B85A3A]">
+                    <AppIcon icon={AlertTriangle} size="xs" />
+                    <span>خارج از محدودیت</span>
                   </span>
-                </div>
+                )}
+              </div>
 
-                <div className="p-4 flex-1 flex flex-col justify-between gap-3 w-full">
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-sm sm:text-base font-bold text-[#1d1b19] group-hover:text-[#146c70] transition-colors">
-                        {recipe.nameFa}
-                      </h2>
-                      {!compatible && (
-                        <span
-                          title="با محدودیت‌ها یا وسایل آشپزخانهٔ شما هم‌خوانی ندارد"
-                          className="text-[#b85a3a] shrink-0"
-                        >
-                          <AppIcon icon={AlertTriangle} size="md" />
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-[#635b52] mt-1.5 line-clamp-2 leading-relaxed">
-                      {recipe.descriptionFa}
-                    </p>
-                  </div>
+              <h2 className="mt-2 text-base font-bold text-[#1C201E] group-hover:text-[#146C70] transition-colors">
+                {recipe.nameFa}
+              </h2>
+              <p className="mt-1 text-xs text-[#545B56] line-clamp-2 leading-5">
+                {recipe.descriptionFa}
+              </p>
 
-                  <div className="pt-3 border-t border-[#e5ddd0] flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 text-xs text-[#635b52]">
-                      <AppIcon
-                        icon={Clock}
-                        size="sm"
-                        className="text-[#91877c]"
-                      />
-                      {formatMinutesFa(
-                        recipe.prepTimeMinutes + recipe.cookTimeMinutes
-                      )}
-                    </span>
-                    <span className="text-xs font-bold text-[#146c70]">
-                      {formatToman(cost)}
-                    </span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+              <div className="mt-auto pt-3 flex items-center justify-between text-xs text-[#545B56] tabular-nums">
+                <span className="inline-flex items-center gap-1">
+                  <AppIcon icon={Clock} size="xs" className="text-[#8A8E88]" />
+                  {formatMinutesFa(totalMinutes)}
+                </span>
+                <span className="font-semibold text-[#1C201E]">
+                  {formatToman(cost)}
+                </span>
+              </div>
+            </button>
+          ))}
         </div>
       )}
     </div>

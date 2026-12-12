@@ -7,26 +7,26 @@ interface AppIconProps {
   className?: string;
 }
 
-const sizeClasses = {
-  xs: "w-3 h-3",
-  sm: "w-3.5 h-3.5",
-  md: "w-4 h-4",
+const sizeMap = {
+  xs: "w-3.5 h-3.5",
+  sm: "w-4 h-4",
+  md: "w-[18px] h-[18px]",
   lg: "w-5 h-5",
 };
 
 /**
- * Standardized Sofreh UI icon wrapper enforcing uniform strokeWidth (1.75),
- * proportions, and optical alignment.
+ * Coherent Lucide wrapper enforcing Sofreh's unified 1.65px stroke weight,
+ * rounded optical geometry, and consistent sizing across every screen.
  */
 export function AppIcon({
-  icon: IconComponent,
-  size = "md",
+  icon: Icon,
+  size = "sm",
   className = "",
 }: AppIconProps) {
   return (
-    <IconComponent
-      strokeWidth={1.75}
-      className={`shrink-0 ${sizeClasses[size]} ${className}`}
+    <Icon
+      strokeWidth={1.65}
+      className={`shrink-0 ${sizeMap[size]} ${className}`}
       aria-hidden="true"
     />
   );

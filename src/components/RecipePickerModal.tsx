@@ -8,7 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import { RECIPES } from "@/data/recipes";
 import { calculateRecipeCost } from "@/lib/budget";
-import { formatMinutesFa, formatToman, toPersianDigits } from "@/lib/format";
+import { formatMinutesFa, formatToman } from "@/lib/format";
 import { isRecipeAllowedForHousehold } from "@/lib/recommender";
 import type {
   HouseholdSettings,
@@ -58,45 +58,36 @@ export function RecipePickerModal({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | RecipeCategory>("all");
 
-  const filtered = useMemo(() => {
-    const q = query.trim();
-    const list = RECIPES.filter((r) => {
-      if (!isRecipeAllowedForHousehold(r, household, INGREDIENT_CATALOG_MAP)) {
-        return false;
-      }
+  const filteredRecipes = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return RECIPES.filter((r) => {
       if (category !== "all" && r.category !== category) return false;
-      if (!q) return true;
-      return r.nameFa.includes(q) || r.descriptionFa.includes(q);
+      if (q && !r.nameFa.toLowerCase().includes(q)) return false;
+      return isRecipeAllowedForHousehold(r, household, INGREDIENT_CATALOG_MAP);
     });
-
-    return [...list].sort((a, b) => {
-      const aMatch = a.mealTypes.includes(slot) ? 0 : 1;
-      const bMatch = b.mealTypes.includes(slot) ? 0 : 1;
-      return aMatch - bMatch;
-    });
-  }, [query, category, household, slot]);
+  }, [query, category, household]);
 
   return (
     <Modal
       open={open}
       onClose={onClose}
       title={`انتخاب غذا برای ${MEAL_SLOT_LABELS_FA[slot]} ${WEEKDAY_LABELS_FA[day]}`}
-      subtitle={`برآورد هزینه برای ${toPersianDigits(household.membersCount)} نفر (متناسب با تنظیمات سفره)`}
+      subtitle="غذاها متناسب با محدودیت‌ها و سلیقهٔ خانواده فیلتر شده‌اند"
       maxWidthClass="max-w-2xl"
     >
       <div className="space-y-4">
-        <div className="relative">
+        <div className="relative flex items-center">
           <AppIcon
             icon={Search}
-            size="md"
-            className="text-[#91877c] absolute start-3 top-1/2 -translate-y-1/2"
+            size="sm"
+            className="text-[#8A8E88] absolute start-3 pointer-events-none"
           />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="جستجوی نام غذا..."
-            className="w-full h-10 ps-9 pe-3 rounded-lg border border-[#e5ddd0] bg-[#fbf8f3] text-sm focus:outline-none focus:ring-2 focus:ring-[#146c70] focus:bg-[#ffffff]"
+            className="w-full h-10 ps-9 pe-3 rounded-[10px] bg-[#F9F6F0] border border-[#E5DDD0] text-sm text-[#1C201E] placeholder:text-[#8A8E88] focus:outline-none focus:border-[#146C70]"
           />
         </div>
 
@@ -108,10 +99,10 @@ export function RecipePickerModal({
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap border transition-colors cursor-pointer ${
+                className={`shrink-0 px-3 py-1.5 rounded-[8px] text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#146c70] text-[#ffffff] border-[#146c70]"
-                    : "bg-[#ffffff] text-[#635b52] border-[#e5ddd0] hover:bg-[#f3ede2]"
+                    ? "bg-[#146C70] text-[#FFFDF9]"
+                    : "bg-[#F2ECE1]/70 text-[#545B56] hover:bg-[#F2ECE1] hover:text-[#1C201E]"
                 }`}
               >
                 {cat === "all" ? "همه" : RECIPE_CATEGORY_LABELS_FA[cat]}
@@ -120,14 +111,14 @@ export function RecipePickerModal({
           })}
         </div>
 
-        {filtered.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#635b52]">
-            غذایی با این مشخصات پیدا نشد.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[52vh] overflow-y-auto pe-1">
-            {filtered.map((recipe) => {
-              const isSelected = recipe.id === currentRecipeId;
+        <div className="divide-y divide-[#E5DDD0] max-h-[52vh] overflow-y-auto">
+          {filteredRecipes.length === 0 ? (
+            <p className="py-8 text-center text-sm text-[#545B56]">
+              غذایی با این فیلتر یافت نشد.
+            </p>
+          ) : (
+            filteredRecipes.map((recipe) => {
+              const isCurrent = recipe.id === currentRecipeId;
               const cost = calculateRecipeCost(
                 recipe,
                 household.membersCount,
@@ -138,52 +129,52 @@ export function RecipePickerModal({
                 <button
                   key={recipe.id}
                   type="button"
-                  onClick={() => {
-                    onSelectRecipe(recipe.id);
-                    onClose();
-                  }}
-                  className={`flex items-center gap-3 p-3 rounded-xl border text-right transition-colors cursor-pointer ${
-                    isSelected
-                      ? "border-[#146c70] bg-[#e6f2f2]/60"
-                      : "border-[#e5ddd0] bg-[#ffffff] hover:bg-[#fbf8f3]"
+                  onClick={() => onSelectRecipe(recipe.id)}
+                  className={`w-full flex items-center justify-between gap-3 py-3 px-2 rounded-[10px] text-start transition-colors cursor-pointer ${
+                    isCurrent ? "bg-[#E7F2F2]/70" : "hover:bg-[#F2ECE1]/50"
                   }`}
                 >
-                  <MealIllustration
-                    src={recipe.image}
-                    fallbackKey={recipe.illustrationKey}
-                    alt={recipe.nameFa}
-                    size="lg"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-[#1d1b19] truncate">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <MealIllustration
+                      src={recipe.image}
+                      fallbackKey={recipe.illustrationKey}
+                      alt={recipe.nameFa}
+                      size="md"
+                    />
+                    <div className="min-w-0">
+                      <span className="block text-sm font-bold text-[#1C201E] truncate">
                         {recipe.nameFa}
                       </span>
-                      {isSelected && (
-                        <AppIcon
-                          icon={Check}
-                          size="md"
-                          className="text-[#146c70]"
-                        />
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-[#635b52] mt-1">
-                      <span className="inline-flex items-center gap-1">
-                        <AppIcon icon={Clock} size="sm" />
-                        {formatMinutesFa(
-                          recipe.prepTimeMinutes + recipe.cookTimeMinutes
-                        )}
+                      <span className="mt-0.5 flex items-center gap-2 text-xs text-[#545B56] tabular-nums">
+                        <span className="inline-flex items-center gap-1">
+                          <AppIcon
+                            icon={Clock}
+                            size="xs"
+                            className="text-[#8A8E88]"
+                          />
+                          {formatMinutesFa(
+                            recipe.prepTimeMinutes + recipe.cookTimeMinutes
+                          )}
+                        </span>
+                        <span>·</span>
+                        <span className="font-medium text-[#1C201E]">
+                          {formatToman(cost)}
+                        </span>
                       </span>
                     </div>
-                    <p className="text-xs font-semibold text-[#146c70] mt-1">
-                      {formatToman(cost)}
-                    </p>
                   </div>
+
+                  {isCurrent && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#146C70] shrink-0">
+                      <AppIcon icon={Check} size="sm" />
+                      <span>فعلی</span>
+                    </span>
+                  )}
                 </button>
               );
-            })}
-          </div>
-        )}
+            })
+          )}
+        </div>
       </div>
     </Modal>
   );

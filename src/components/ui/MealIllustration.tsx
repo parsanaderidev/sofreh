@@ -4,24 +4,24 @@ import React, { useState } from "react";
 import { IngredientIcon } from "@/components/ui/IngredientIcon";
 
 interface MealIllustrationProps {
-  src: string;
+  src?: string;
   fallbackKey?: string;
   alt: string;
   size?: "sm" | "md" | "lg" | "card" | "hero";
   className?: string;
 }
 
-const containerSizes = {
-  sm: "w-9 h-9",
-  md: "w-12 h-12",
-  lg: "w-16 h-16",
-  card: "w-full aspect-[4/3] bg-[#f3ede2]/70 p-4",
-  hero: "w-full h-44 sm:h-48 rounded-xl bg-[#f3ede2]/70 p-3",
+const sizeMap = {
+  sm: "w-11 h-11",
+  md: "w-14 h-14",
+  lg: "w-20 h-20",
+  card: "w-32 h-32",
+  hero: "w-40 h-40 sm:w-48 sm:h-48",
 };
 
 /**
- * Cohesive soft-3D meal illustration component using transparent RGBA WebPs.
- * Blends seamlessly onto any surface without boxed backgrounds.
+ * Renders Sofreh's 3D meal illustrations floating seamlessly on any warm surface.
+ * Zero inner rectangular boxes or mismatched background fills.
  */
 export function MealIllustration({
   src,
@@ -32,15 +32,15 @@ export function MealIllustration({
 }: MealIllustrationProps) {
   const [failed, setFailed] = useState(false);
 
-  if (failed || !src) {
+  if (!src || failed) {
     return (
       <div
-        className={`flex items-center justify-center overflow-hidden ${containerSizes[size]} ${className}`}
+        className={`relative flex items-center justify-center shrink-0 select-none ${sizeMap[size]} ${className}`}
       >
         <IngredientIcon
           illustrationKey={fallbackKey}
           alt={alt}
-          size={size === "sm" ? "sm" : "lg"}
+          size={size === "sm" ? "md" : "lg"}
         />
       </div>
     );
@@ -48,15 +48,15 @@ export function MealIllustration({
 
   return (
     <div
-      className={`flex items-center justify-center overflow-hidden shrink-0 select-none ${containerSizes[size]} ${className}`}
+      className={`relative flex items-center justify-center shrink-0 select-none ${sizeMap[size]} ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
         alt={alt}
-        loading="eager"
         onError={() => setFailed(true)}
-        className="w-full h-full object-contain"
+        className="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(28,32,30,0.08)] transition-transform duration-200"
+        loading="lazy"
       />
     </div>
   );
