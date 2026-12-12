@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://sofreh.vercel.app"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://soofreh.vercel.app"
   ),
   title: {
     default: SITE_TITLE,
