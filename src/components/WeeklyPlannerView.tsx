@@ -17,7 +17,6 @@ import { AppIcon } from "@/components/ui/AppIcon";
 import { Button } from "@/components/ui/Button";
 import { MealIllustration } from "@/components/ui/MealIllustration";
 import {
-  CornerOrnaments,
   GirihBackdrop,
   ShamsehDivider,
 } from "@/components/ui/PersianOrnaments";
@@ -253,8 +252,6 @@ export function WeeklyPlannerView({
         aria-label={`وعده‌های ${WEEKDAY_LABELS_FA[selectedDay]}`}
         className="relative rounded-[16px] bg-[#FFFDF9] border border-[#E5DDD0] sofreh-paper-shadow p-5 sm:p-7"
       >
-        <CornerOrnaments />
-
         <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 pt-1 px-1">
           <div>
             <span className="text-[11px] font-semibold text-[#146C70]">

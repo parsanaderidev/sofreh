@@ -6,7 +6,6 @@ import { AppIcon } from "@/components/ui/AppIcon";
 import { Badge } from "@/components/ui/Badge";
 import { MealIllustration } from "@/components/ui/MealIllustration";
 import {
-  CornerOrnaments,
   GirihBackdrop,
   ShamsehDivider,
 } from "@/components/ui/PersianOrnaments";
@@ -210,7 +209,6 @@ export function RecipesView({
             onClick={() => onSelectRecipe(spotlight.recipe)}
             className="group w-full text-start relative rounded-[16px] bg-[#FFFDF9] border border-[#E5DDD0] sofreh-paper-shadow p-5 sm:p-7 flex flex-col sm:flex-row items-center gap-6 hover:border-[#146C70]/50 transition-colors cursor-pointer"
           >
-            <CornerOrnaments />
             <div className="shrink-0 py-1">
               <MealIllustration
                 src={spotlight.recipe.image}

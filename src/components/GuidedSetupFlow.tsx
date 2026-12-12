@@ -7,7 +7,6 @@ import { AppIcon } from "@/components/ui/AppIcon";
 import { Button } from "@/components/ui/Button";
 import { IngredientIcon } from "@/components/ui/IngredientIcon";
 import {
-  CornerOrnaments,
   GirihBackdrop,
   ShamsehDivider,
 } from "@/components/ui/PersianOrnaments";
@@ -228,8 +227,6 @@ export function GuidedSetupFlow({
       {/* Main Manuscript Card */}
       <main className="relative flex-1 max-w-2xl w-full mx-auto px-4 sm:px-5 py-4 sm:py-8 flex flex-col justify-center">
         <div className="relative rounded-[18px] bg-[#FFFDF9] border border-[#E5DDD0] sofreh-paper-shadow p-6 sm:p-8 space-y-6">
-          <CornerOrnaments />
-
           {/* Progress Header */}
           <div>
             <div className="flex items-center justify-between text-[11px] font-semibold text-[#545B56] mb-2 tabular-nums">
