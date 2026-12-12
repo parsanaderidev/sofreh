@@ -281,7 +281,7 @@ export const DIETARY_PATTERN_LABELS_FA: Record<
     description: "بدون هرگونه فرآورده حیوانی از جمله لبنیات، تخم‌مرغ و عسل",
   },
   pescatarian: {
-    label: "پسکاتارین",
+    label: "ماهی‌خوار (پسکاتارین)",
     description: "بدون گوشت قرمز و مرغ؛ ماهی مجاز است",
   },
   "low-carb": {

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Check, Clock, Search } from "lucide-react";
-import { IngredientIcon } from "@/components/ui/IngredientIcon";
+import { MealIllustration } from "@/components/ui/MealIllustration";
 import { Modal } from "@/components/ui/Modal";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import { RECIPES } from "@/data/recipes";
@@ -59,7 +59,7 @@ export function RecipePickerModal({
 
   const filtered = useMemo(() => {
     const q = query.trim();
-    return RECIPES.filter((r) => {
+    const list = RECIPES.filter((r) => {
       if (!isRecipeAllowedForHousehold(r, household, INGREDIENT_CATALOG_MAP)) {
         return false;
       }
@@ -67,7 +67,14 @@ export function RecipePickerModal({
       if (!q) return true;
       return r.nameFa.includes(q) || r.descriptionFa.includes(q);
     });
-  }, [query, category, household]);
+
+    // Prioritize recipes suited for the target meal slot
+    return [...list].sort((a, b) => {
+      const aMatch = a.mealTypes.includes(slot) ? 0 : 1;
+      const bMatch = b.mealTypes.includes(slot) ? 0 : 1;
+      return aMatch - bMatch;
+    });
+  }, [query, category, household, slot]);
 
   return (
     <Modal
@@ -79,13 +86,13 @@ export function RecipePickerModal({
     >
       <div className="space-y-4">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#84867e] absolute right-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#84867e] absolute start-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="جستجوی نام غذا..."
-            className="w-full h-10 pr-9 pl-3 rounded-xl border border-[#ecebe6] bg-[#fafaf8] text-sm focus:outline-none focus:ring-2 focus:ring-[#6da338] focus:bg-white"
+            className="w-full h-10 ps-9 pe-3 rounded-xl border border-[#ecebe6] bg-[#fafaf8] text-sm focus:outline-none focus:ring-2 focus:ring-[#6da338] focus:bg-white"
           />
         </div>
 
@@ -114,7 +121,7 @@ export function RecipePickerModal({
             غذایی مطابق با محدودیت‌ها و جستجوی شما پیدا نشد.
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[52vh] overflow-y-auto pl-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[52vh] overflow-y-auto pe-1">
             {filtered.map((recipe) => {
               const isSelected = recipe.id === currentRecipeId;
               const cost = calculateRecipeCost(
@@ -137,8 +144,9 @@ export function RecipePickerModal({
                       : "border-[#ecebe6] bg-white hover:bg-[#fafaf8]"
                   }`}
                 >
-                  <IngredientIcon
-                    illustrationKey={recipe.illustrationKey}
+                  <MealIllustration
+                    src={recipe.image}
+                    fallbackKey={recipe.illustrationKey}
                     alt={recipe.nameFa}
                     size="lg"
                   />

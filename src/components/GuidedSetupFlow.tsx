@@ -159,11 +159,16 @@ export function GuidedSetupFlow({
 
   const filteredIngredients = useMemo(() => {
     const q = dislikeSearch.trim();
-    const list = q
-      ? INGREDIENT_CATALOG.filter((i) => i.nameFa.includes(q))
-      : INGREDIENT_CATALOG.slice(0, 14);
-    return list;
-  }, [dislikeSearch]);
+    if (q) {
+      return INGREDIENT_CATALOG.filter((i) => i.nameFa.includes(q));
+    }
+    const selectedSet = new Set(dislikedIngredientIds);
+    const selected = INGREDIENT_CATALOG.filter((i) => selectedSet.has(i.id));
+    const defaults = INGREDIENT_CATALOG.filter(
+      (i) => !selectedSet.has(i.id)
+    ).slice(0, 14);
+    return [...selected, ...defaults];
+  }, [dislikeSearch, dislikedIngredientIds]);
 
   const toggleItem = <T,>(
     list: T[],
@@ -538,37 +543,43 @@ export function GuidedSetupFlow({
               </div>
 
               <div className="relative">
-                <Search className="w-4 h-4 text-[#84867e] absolute right-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#84867e] absolute start-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={allergySearch}
                   onChange={(e) => setAllergySearch(e.target.value)}
                   placeholder="جستجوی حساسیت..."
-                  className="w-full h-10 pr-9 pl-3 rounded-xl border border-[#ecebe6] bg-[#fafaf8] text-sm focus:outline-none focus:ring-2 focus:ring-[#6da338] focus:bg-white"
+                  className="w-full h-10 ps-9 pe-3 rounded-xl border border-[#ecebe6] bg-[#fafaf8] text-sm focus:outline-none focus:ring-2 focus:ring-[#6da338] focus:bg-white"
                 />
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {filteredAllergens.map((allergen) => {
-                  const active = allergies.includes(allergen);
-                  return (
-                    <button
-                      key={allergen}
-                      type="button"
-                      onClick={() =>
-                        toggleItem(allergies, setAllergies, allergen)
-                      }
-                      className={`p-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                        active
-                          ? "bg-[#fef6e7] border-[#f59e0b] text-[#b45309]"
-                          : "bg-white border-[#ecebe6] text-[#62645c] hover:bg-[#fafaf8]"
-                      }`}
-                    >
-                      {ALLERGEN_LABELS_FA[allergen]}
-                    </button>
-                  );
-                })}
-              </div>
+              {filteredAllergens.length === 0 ? (
+                <p className="py-6 text-center text-xs text-[#62645c]">
+                  حساسیتی با این نام پیدا نشد.
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {filteredAllergens.map((allergen) => {
+                    const active = allergies.includes(allergen);
+                    return (
+                      <button
+                        key={allergen}
+                        type="button"
+                        onClick={() =>
+                          toggleItem(allergies, setAllergies, allergen)
+                        }
+                        className={`p-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#fef6e7] border-[#f59e0b] text-[#b45309]"
+                            : "bg-white border-[#ecebe6] text-[#62645c] hover:bg-[#fafaf8]"
+                        }`}
+                      >
+                        {ALLERGEN_LABELS_FA[allergen]}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -585,49 +596,58 @@ export function GuidedSetupFlow({
               </div>
 
               <div className="relative">
-                <Search className="w-4 h-4 text-[#84867e] absolute right-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#84867e] absolute start-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={dislikeSearch}
                   onChange={(e) => setDislikeSearch(e.target.value)}
                   placeholder="جستجوی ماده غذایی (مثلاً قارچ، بادمجان، سیر)..."
-                  className="w-full h-10 pr-9 pl-3 rounded-xl border border-[#ecebe6] bg-[#fafaf8] text-sm focus:outline-none focus:ring-2 focus:ring-[#6da338] focus:bg-white"
+                  className="w-full h-10 ps-9 pe-3 rounded-xl border border-[#ecebe6] bg-[#fafaf8] text-sm focus:outline-none focus:ring-2 focus:ring-[#6da338] focus:bg-white"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pl-1">
-                {filteredIngredients.map((item) => {
-                  const active = dislikedIngredientIds.includes(item.id);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() =>
-                        toggleItem(
-                          dislikedIngredientIds,
-                          setDislikedIngredientIds,
-                          item.id
-                        )
-                      }
-                      className={`flex items-center gap-2.5 p-2 rounded-xl border text-right transition-colors cursor-pointer ${
-                        active
-                          ? "bg-[#fef6e7] border-[#f59e0b] text-[#b45309]"
-                          : "bg-white border-[#ecebe6] text-[#62645c] hover:bg-[#fafaf8]"
-                      }`}
-                    >
-                      <IngredientIcon
-                        ingredientId={item.id}
-                        category={item.category}
-                        alt={item.nameFa}
-                        size="sm"
-                      />
-                      <span className="text-xs sm:text-sm font-medium truncate">
-                        {item.nameFa}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              {filteredIngredients.length === 0 ? (
+                <p className="py-6 text-center text-xs text-[#62645c]">
+                  ماده غذایی با این نام پیدا نشد.
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pe-1">
+                  {filteredIngredients.map((item) => {
+                    const active = dislikedIngredientIds.includes(item.id);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() =>
+                          toggleItem(
+                            dislikedIngredientIds,
+                            setDislikedIngredientIds,
+                            item.id
+                          )
+                        }
+                        className={`flex items-center gap-2.5 p-2 rounded-xl border text-right transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#fef6e7] border-[#f59e0b] text-[#b45309]"
+                            : "bg-white border-[#ecebe6] text-[#62645c] hover:bg-[#fafaf8]"
+                        }`}
+                      >
+                        <IngredientIcon
+                          ingredientId={item.id}
+                          category={item.category}
+                          alt={item.nameFa}
+                          size="sm"
+                        />
+                        <span className="text-xs sm:text-sm font-medium truncate">
+                          {item.nameFa}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              <p className="text-[11px] text-[#84867e]">
+                برای یافتن سایر اقلام، نام ماده غذایی را در کادر بالا جستجو کنید.
+              </p>
             </div>
           )}
 
@@ -820,6 +840,20 @@ export function GuidedSetupFlow({
                   <span className="text-[#62645c]">وعده‌ها</span>
                   <span className="font-semibold">
                     {preferredSlots.map((s) => MEAL_SLOT_LABELS_FA[s]).join("، ")}
+                  </span>
+                </div>
+                <div className="py-2.5 flex justify-between">
+                  <span className="text-[#62645c]">روزهای برنامه</span>
+                  <span className="font-semibold">
+                    {toPersianDigits(planningDays.length)} روز در هفته
+                  </span>
+                </div>
+                <div className="py-2.5 flex justify-between">
+                  <span className="text-[#62645c]">حساسیت و موارد نامطلوب</span>
+                  <span className="font-semibold">
+                    {allergies.length + dislikedIngredientIds.length === 0
+                      ? "ندارد"
+                      : `${toPersianDigits(allergies.length)} حساسیت · ${toPersianDigits(dislikedIngredientIds.length)} مورد نامطلوب`}
                   </span>
                 </div>
               </div>

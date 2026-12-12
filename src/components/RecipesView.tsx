@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Clock, Search, AlertTriangle } from "lucide-react";
+import { AlertTriangle, Clock, Search, X } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { DishImage } from "@/components/ui/DishImage";
+import { MealIllustration } from "@/components/ui/MealIllustration";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import { RECIPES } from "@/data/recipes";
 import { calculateRecipeCost } from "@/lib/budget";
 import { formatMinutesFa, formatToman, toPersianDigits } from "@/lib/format";
+import { isRecipeAllowedForHousehold } from "@/lib/recommender";
 import type { HouseholdSettings, Recipe, RecipeCategory } from "@/lib/types";
 import { RECIPE_CATEGORY_LABELS_FA } from "@/lib/types";
 
@@ -36,10 +37,17 @@ export function RecipesView({
 }: RecipesViewProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | RecipeCategory>("all");
+  const [onlyCompatible, setOnlyCompatible] = useState(false);
 
   const filteredRecipes = useMemo(() => {
     const q = query.trim();
     return RECIPES.filter((recipe) => {
+      if (
+        onlyCompatible &&
+        !isRecipeAllowedForHousehold(recipe, household, INGREDIENT_CATALOG_MAP)
+      ) {
+        return false;
+      }
       if (category !== "all" && recipe.category !== category) return false;
       if (!q) return true;
       if (recipe.nameFa.includes(q) || recipe.descriptionFa.includes(q)) {
@@ -49,14 +57,7 @@ export function RecipesView({
         INGREDIENT_CATALOG_MAP.get(ing.ingredientId)?.nameFa.includes(q)
       );
     });
-  }, [query, category]);
-
-  const hasDislikedIngredient = (recipe: Recipe): boolean => {
-    if (household.dislikedIngredientIds.length === 0) return false;
-    return recipe.ingredients.some((ing) =>
-      household.dislikedIngredientIds.includes(ing.ingredientId)
-    );
-  };
+  }, [query, category, onlyCompatible, household]);
 
   return (
     <div className="space-y-5">
@@ -64,24 +65,48 @@ export function RecipesView({
       <Card padding="md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h1 className="text-base sm:text-lg font-bold text-[#18181b]">
-              دستور غذاهای ایرانی
+            <h1 className="text-base sm:text-lg font-bold text-[#1c1d1b]">
+              دستور غذاها
             </h1>
-            <p className="text-xs text-[#71717a] mt-0.5">
-              {toPersianDigits(RECIPES.length)} غذای اصیل و روزمره؛ هزینه هر غذا برای{" "}
+            <p className="text-xs text-[#62645c] mt-0.5">
+              {toPersianDigits(filteredRecipes.length)} غذا · هزینه هر غذا برای{" "}
               {toPersianDigits(household.membersCount)} نفر محاسبه شده است.
             </p>
           </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-[#71717a] absolute right-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="جستجوی غذا یا ماده اولیه..."
-              className="w-full h-10 pr-9 pl-3 rounded-xl border border-[#e7e5e4] bg-[#faf9f6] text-sm focus:outline-none focus:ring-2 focus:ring-[#2f6f4e] focus:bg-white"
-            />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div className="relative w-full sm:w-64">
+              <Search className="w-4 h-4 text-[#84867e] absolute start-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="جستجوی غذا یا ماده اولیه..."
+                className="w-full h-10 ps-9 pe-8 rounded-xl border border-[#ecebe6] bg-[#fafaf8] text-sm focus:outline-none focus:ring-2 focus:ring-[#6da338] focus:bg-white"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="پاک‌کردن جستجو"
+                  className="absolute end-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-[#84867e] hover:text-[#1c1d1b] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setOnlyCompatible((v) => !v)}
+              className={`h-10 px-3 rounded-xl border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                onlyCompatible
+                  ? "bg-[#f1f7eb] border-[#6da338] text-[#456b20]"
+                  : "bg-white border-[#ecebe6] text-[#62645c] hover:bg-[#fafaf8]"
+              }`}
+            >
+              سازگار با رژیم و محدودیت من
+            </button>
           </div>
         </div>
 
@@ -96,8 +121,8 @@ export function RecipesView({
                 onClick={() => setCategory(cat)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#18181b] text-white border-[#18181b]"
-                    : "bg-white text-[#52525b] border-[#e7e5e4] hover:bg-[#f4f2ed]"
+                    ? "bg-[#1c1d1b] text-white border-[#1c1d1b]"
+                    : "bg-white text-[#62645c] border-[#ecebe6] hover:bg-[#f3f3ef]"
                 }`}
               >
                 {cat === "all" ? "همه غذاها" : RECIPE_CATEGORY_LABELS_FA[cat]}
@@ -110,10 +135,10 @@ export function RecipesView({
       {/* Grid */}
       {filteredRecipes.length === 0 ? (
         <Card padding="lg" className="text-center">
-          <p className="text-sm font-semibold text-[#18181b]">
-            غذایی مطابق با جستجوی شما پیدا نشد
+          <p className="text-sm font-semibold text-[#1c1d1b]">
+            غذایی مطابق با فیلترهای شما پیدا نشد
           </p>
-          <p className="text-xs text-[#71717a] mt-1">
+          <p className="text-xs text-[#62645c] mt-1">
             عبارت دیگری امتحان کنید یا فیلتر دسته‌بندی را روی «همه غذاها» بگذارید.
           </p>
         </Card>
@@ -126,22 +151,27 @@ export function RecipesView({
               INGREDIENT_CATALOG_MAP,
               customPricesToman
             );
-            const hasDisliked = hasDislikedIngredient(recipe);
+            const compatible = isRecipeAllowedForHousehold(
+              recipe,
+              household,
+              INGREDIENT_CATALOG_MAP
+            );
 
             return (
               <button
                 key={recipe.id}
                 type="button"
                 onClick={() => onSelectRecipe(recipe)}
-                className="group text-right bg-white border border-[#e7e5e4] hover:border-[#d6d3cd] rounded-xl overflow-hidden flex flex-col transition-colors cursor-pointer"
+                className="group text-right bg-white border border-[#ecebe6] hover:border-[#dcdad3] rounded-2xl overflow-hidden flex flex-col transition-colors cursor-pointer"
               >
-                <div className="aspect-[4/3] w-full bg-[#f4f2ed] overflow-hidden relative">
-                  <DishImage
+                <div className="w-full bg-[#f7f7f5] relative">
+                  <MealIllustration
                     src={recipe.image}
+                    fallbackKey={recipe.illustrationKey}
                     alt={recipe.nameFa}
-                    className="group-hover:scale-[1.02] transition-transform duration-300"
+                    size="card"
                   />
-                  <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/95 text-[#18181b] border border-[#e7e5e4]">
+                  <span className="absolute top-2.5 start-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/95 text-[#1c1d1b] border border-[#ecebe6]">
                     {RECIPE_CATEGORY_LABELS_FA[recipe.category]}
                   </span>
                 </div>
@@ -149,19 +179,19 @@ export function RecipesView({
                 <div className="p-4 flex-1 flex flex-col justify-between gap-3 w-full">
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-sm sm:text-base font-bold text-[#18181b] group-hover:text-[#2f6f4e] transition-colors">
+                      <h2 className="text-sm sm:text-base font-bold text-[#1c1d1b] group-hover:text-[#5b8c2c] transition-colors">
                         {recipe.nameFa}
                       </h2>
-                      {hasDisliked && (
+                      {!compatible && (
                         <span
-                          title="شامل ماده غذایی نامطلوب انتخابی شما"
+                          title="دارای تفاوت با محدودیت‌ها یا وسایل انتخابی شما"
                           className="text-[#b45309] shrink-0"
                         >
                           <AlertTriangle className="w-4 h-4" />
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#71717a] mt-1.5 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#62645c] mt-1.5 line-clamp-2 leading-relaxed">
                       {recipe.descriptionFa}
                     </p>
                   </div>

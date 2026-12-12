@@ -62,10 +62,12 @@ function SofrehAppContent() {
       membersCount={state.household.membersCount}
       groceryCount={aggregatedGroceries.length}
     >
-      <BudgetSummaryBar
-        summary={budgetSummary}
-        onEditBudget={() => setSettingsOpen(true)}
-      />
+      {activeTab !== "recipes" && (
+        <BudgetSummaryBar
+          summary={budgetSummary}
+          onEditBudget={() => setSettingsOpen(true)}
+        />
+      )}
 
       {activeTab === "planner" && (
         <WeeklyPlannerView
@@ -73,14 +75,23 @@ function SofrehAppContent() {
           household={state.household}
           customPricesToman={state.grocery.customPricesToman}
           diagnostics={lastDiagnostics}
-          onAssignMeal={(day, slot, recipeId) => {
-            assignMeal(day, slot, recipeId);
+          onAssignMeal={(day, slot, recipeId, servingsOverride) => {
+            assignMeal(day, slot, recipeId, servingsOverride);
             showToast("غذا در برنامه هفته ثبت شد");
           }}
           onUpdateServings={updateMealServings}
-          onRemoveMeal={(day, slot) => {
+          onRemoveMeal={(day, slot, previousMeal) => {
             removeMeal(day, slot);
-            showToast("وعده از برنامه حذف شد", "info");
+            showToast("وعده از برنامه حذف شد", "info", {
+              label: "بازگردانی",
+              onClick: () =>
+                assignMeal(
+                  day,
+                  slot,
+                  previousMeal.recipeId,
+                  previousMeal.servingsOverride
+                ),
+            });
           }}
           onClearWeek={() => {
             clearWeekPlan();
@@ -90,6 +101,7 @@ function SofrehAppContent() {
             regeneratePlan();
             showToast("برنامه هفته بر اساس تنظیمات شما چیده شد");
           }}
+          onOpenSettings={() => setSettingsOpen(true)}
           onOpenRecipeDetail={(recipe) => setDetailRecipe(recipe)}
           onGoToRecipes={() => setActiveTab("recipes")}
         />
@@ -146,7 +158,8 @@ function SofrehAppContent() {
       <RecipeDetailModal
         recipe={detailRecipe}
         onClose={() => setDetailRecipe(null)}
-        defaultServings={state.household.membersCount}
+        household={state.household}
+        weeklyPlan={state.weeklyPlan}
         customPricesToman={state.grocery.customPricesToman}
         onAddToPlan={(day, slot, recipeId, servings) => {
           assignMeal(day, slot, recipeId, servings);

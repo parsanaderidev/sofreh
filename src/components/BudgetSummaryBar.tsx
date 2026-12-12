@@ -55,7 +55,7 @@ export function BudgetSummaryBar({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 sm:w-56 shrink-0">
+        <div className="flex items-center gap-3 sm:w-64 shrink-0">
           <div className="flex-1 h-1.5 rounded-full bg-[#f3f3ef] overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-300 ${
@@ -64,7 +64,12 @@ export function BudgetSummaryBar({
               style={{ width: `${clampedPercent}%` }}
             />
           </div>
-          <span className="text-xs font-medium text-[#62645c] whitespace-nowrap">
+          <span
+            className={`text-xs font-medium whitespace-nowrap ${
+              summary.isOverBudget ? "text-[#b45309]" : "text-[#62645c]"
+            }`}
+          >
+            {toPersianDigits(summary.utilizationPercent)}٪ ·{" "}
             {toPersianDigits(summary.plannedMealsCount)} وعده
           </span>
         </div>

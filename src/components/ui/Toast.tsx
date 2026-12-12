@@ -3,14 +3,24 @@
 import React, { createContext, useCallback, useContext, useState } from "react";
 import { CheckCircle2, Info } from "lucide-react";
 
+interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 interface ToastItem {
   id: number;
   message: string;
   tone: "success" | "info";
+  action?: ToastAction;
 }
 
 interface ToastContextValue {
-  showToast: (message: string, tone?: "success" | "info") => void;
+  showToast: (
+    message: string,
+    tone?: "success" | "info",
+    action?: ToastAction
+  ) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -19,15 +29,23 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const showToast = useCallback(
-    (message: string, tone: "success" | "info" = "success") => {
+    (
+      message: string,
+      tone: "success" | "info" = "success",
+      action?: ToastAction
+    ) => {
       const id = Date.now() + Math.random();
-      setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
+      setToasts((prev) => [...prev.slice(-2), { id, message, tone, action }]);
       setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 2800);
+      }, action ? 4500 : 2800);
     },
     []
   );
+
+  const dismiss = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   return (
     <ToastContext.Provider value={{ showToast }}>
@@ -39,14 +57,26 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#18181b] text-white text-xs sm:text-sm font-medium border border-white/10"
+            className="pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#1c1d1b] text-white text-xs sm:text-sm font-medium border border-white/10"
           >
             {toast.tone === "success" ? (
-              <CheckCircle2 className="w-4 h-4 text-[#6ee7b7] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#a3d977] shrink-0" />
             ) : (
               <Info className="w-4 h-4 text-[#d4d4d8] shrink-0" />
             )}
             <span>{toast.message}</span>
+            {toast.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  toast.action?.onClick();
+                  dismiss(toast.id);
+                }}
+                className="ms-1 px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-[#a3d977] text-xs font-semibold transition-colors cursor-pointer"
+              >
+                {toast.action.label}
+              </button>
+            )}
           </div>
         ))}
       </div>

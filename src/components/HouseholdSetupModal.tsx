@@ -20,7 +20,7 @@ interface HouseholdSetupModalProps {
   onResetStarter: () => void;
 }
 
-const BUDGET_PRESETS = [2_000_000, 3_500_000, 5_000_000, 7_000_000];
+const BUDGET_PRESETS = [1_500_000, 2_500_000, 3_500_000, 5_000_000];
 const DIETARY_PATTERNS: DietaryPattern[] = [
   "none",
   "vegetarian",
@@ -73,6 +73,7 @@ function HouseholdSetupForm({
   const [dietaryPattern, setDietaryPattern] = useState<DietaryPattern>(
     household.dietaryPattern
   );
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const effectiveMembers = computeEffectiveMembers(adults, children);
   const parsedBudgetPreview = Number(budget.replace(/[^\d]/g, "")) || 0;
@@ -228,17 +229,37 @@ function HouseholdSetupForm({
           >
             تنظیم گام‌به‌گام (۱۰ مرحله)
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              onResetStarter();
-              onClose();
-            }}
-            className="inline-flex items-center gap-1 text-xs text-[#84867e] hover:text-[#1c1d1b] cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>نمونه</span>
-          </button>
+          {confirmReset ? (
+            <span className="inline-flex items-center gap-1.5 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  onResetStarter();
+                  setConfirmReset(false);
+                  onClose();
+                }}
+                className="text-[#b91c1c] font-semibold hover:underline cursor-pointer"
+              >
+                تأیید بازنشانی
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="text-[#84867e] hover:text-[#1c1d1b] cursor-pointer"
+              >
+                انصراف
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="inline-flex items-center gap-1 text-xs text-[#84867e] hover:text-[#1c1d1b] cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>برنامه نمونه</span>
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
