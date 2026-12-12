@@ -1,37 +1,54 @@
 # Sofreh (سفره)
 
-A minimal, Persian-first (RTL) meal planner and grocery budgeter for Iranian households.
+A Persian-first (RTL) meal planner and grocery budgeter designed for Iranian households.
 
 **برنامه‌ریزی غذا و خرید هفتگی، متناسب با بودجه خانواده.**
 
----
-
 ## Overview
 
-Sofreh helps Iranian families plan their weekly meals, estimate shopping costs in Toman, and stay within budget—without requiring an account, login, or backend server. All preferences, meal plans, and grocery lists are stored locally in the browser.
+Sofreh helps Iranian families plan weekly meals, estimate shopping costs in Toman, and stay within budget without requiring an account, login, or backend database. Preferences, weekly meal plans, and grocery checklists are persisted locally in the browser.
 
-## Key Features
+## Core Features
 
-- **Guided 6-Step Setup:** Quickly configure household size, weekly budget (Toman), meal slots, cooking days, and pantry staples in a focused step-by-step flow.
-- **Weekly Meal Planner:** Plan breakfast, lunch, and dinner across all seven Persian weekdays (`شنبه` to `جمعه`) with per-meal serving adjustments and instant cost updates.
-- **Curated Iranian Recipes:** 24 everyday Iranian dishes with search, category filters, preparation/cooking times, dynamic serving scaling, and local dish photography.
-- **Smart Grocery List:** Automatically aggregates repeated ingredients across the week, normalizes compatible units (`گرم` / `کیلوگرم`, `میلی‌لیتر` / `لیتر`), groups items into 7 Persian categories with cohesive ingredient illustrations, and supports checkboxes, manual additions, and editable approximate prices.
-- **Live Budget Tracking:** Persistent summary bar showing estimated shopping cost, remaining budget, utilization progress, and planned meal count.
-- **Persian-First Typography & RTL:** Built for `dir="rtl"` with the Peyda typeface and Persian numeral/currency formatting throughout.
+- **10-Step Guided Setup:** Configure household size (adults and children), preferred meal slots, cooking days, cuisine preferences, dietary pattern, strict allergens, disliked ingredients, kitchen equipment, time/difficulty limits, weekly budget (Toman), and pantry staples.
+- **Deterministic Meal Recommendation Engine:** Generates weekly plans that strictly exclude declared allergens, respect dietary restrictions and available equipment, avoid repetition, and optimize for household budget.
+- **Weekly Meal Planner (`برنامه هفته`):** Plan breakfast, lunch, dinner, and snacks across all seven Persian weekdays (`شنبه` to `جمعه`) with per-meal serving steppers, instant swap/remove with undo, and a week-at-a-glance overview.
+- **Curated Recipe Collection (`دستور غذاها`):** 30 Iranian and everyday recipes with search, category filters, sorting (recommended, economical, fastest), compatibility filtering, preparation steps, and serving scaling.
+- **Smart Grocery List (`فهرست خرید`):** Aggregates repeated ingredients across the week, normalizes compatible units (`گرم` / `کیلوگرم`, `میلی‌لیتر` / `لیتر`), groups items into 7 market categories, supports pantry-staple hiding, manual items, check-offs, and editable unit prices.
+- **Persian-First Typography & RTL:** Built for `dir="rtl"` with the **Peyda** typeface, Persian numerals, custom Persian-inspired SVG icons, and an Iranian editorial visual language.
 
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router) & React 19
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4
-- **Icons:** Lucide React
-- **Runtime & Package Manager:** Bun
+- **Icons:** Custom Persian SVG icon system (`src/components/ui/SofrehIcons.tsx`) + Lucide React
+- **Runtime & Package Manager:** Bun (`bun@1.4.2`)
+
+## Project Structure
+
+```text
+src/
+  app/                 # Next.js App Router entry, layout, metadata, global CSS, icon.svg, and Peyda fonts
+  components/          # AppShell, WeeklyPlannerView, RecipesView, GroceryListView, GuidedSetupFlow, modals, and UI primitives
+  data/                # Curated ingredient catalog and 30 recipes
+  hooks/               # Client-side state hook (useSofrehStore)
+  lib/                 # Domain types, unit normalization, grocery aggregation, budget logic, recommender, and storage adapter
+public/
+  images/meals/        # Locally hosted 3D meal illustrations
+  images/ingredients/  # Locally hosted 3D ingredient illustrations
+  og-image.png         # Open Graph social sharing image (1200x630)
+docs/
+  design/              # Design direction and audit register
+  product/             # Product specification
+  architecture/        # Data model and storage adapter specification
+```
 
 ## Getting Started
 
 ### Prerequisites
 
-- [Bun](https://bun.sh/) (v1.2+ recommended)
+- [Bun](https://bun.sh/) v1.2+ (or Node.js 20+)
 
 ### Installation & Local Development
 
@@ -47,33 +64,28 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ### Available Scripts
 
 ```bash
-bun dev        # Start the development server
-bun test       # Run unit tests for unit normalization, grocery aggregation, and budget logic
-bun run lint   # Run ESLint
-bun run build  # Build the production bundle
+bun dev          # Start the development server
+bun test         # Run unit tests (unit normalization, grocery aggregation, budget, recommender)
+bun run lint     # Run ESLint
+bun run build    # Build the production bundle
+bun run start    # Start the production server
 ```
 
-## Project Structure
+## Environment Variables
 
-```text
-src/
-  app/                 # Next.js App Router entry, layout, global CSS, and SVG app icon
-  components/          # Guided onboarding, weekly planner, recipe browser, grocery list, and UI primitives
-  data/                # Curated Iranian ingredient catalog and 24 recipes
-  hooks/               # Client-side state management hook (useSofrehStore)
-  lib/                 # Domain types, unit normalization, grocery aggregation, budget logic, and storage adapter
-public/
-  images/dishes/       # Locally hosted Iranian dish photography and attribution (SOURCES.md)
-  images/ingredients/  # MIT-licensed Fluent Emoji 3D ingredient illustrations
-docs/
-  design/              # Reference analysis and V2 design review
-  product/             # MVP product specification
-  architecture/        # Data model and storage adapter specification
-```
+- `NEXT_PUBLIC_SITE_URL` *(optional)* — Canonical base URL used for Open Graph and Twitter metadata in `src/app/layout.tsx` (defaults to `https://sofreh.vercel.app`).
 
-## Architecture Notes
+No database or API keys are required.
 
-Sofreh uses a client-first architecture backed by `localStorage` through the `SofrehStorageAdapter` interface (`src/lib/storage.ts`). Business logic for unit conversion, grocery aggregation, and budget calculation lives in pure, unit-tested TypeScript modules under `src/lib/`.
+## Data Storage & Architecture
+
+Sofreh uses a client-first architecture backed by `localStorage` via the `SofrehStorageAdapter` interface (`src/lib/storage.ts`). Business logic for unit conversion, grocery aggregation, budget calculation, and constraint-aware meal recommendation lives in pure, unit-tested TypeScript modules under `src/lib/`.
+
+## Deployment (Vercel)
+
+1. Import the `parsanaderidev/sofreh` repository in Vercel (or run `vercel --prod` with the Vercel CLI).
+2. Keep the default Next.js build settings (`bun run build` / `.next`).
+3. Optionally set `NEXT_PUBLIC_SITE_URL` to your production domain so Open Graph links resolve to your canonical URL.
 
 ## Contributing
 

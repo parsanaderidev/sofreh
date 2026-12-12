@@ -66,6 +66,16 @@
   select {
     font-family: var(--font-peyda), Tahoma, sans-serif;
   }
+
+  ::selection {
+    background-color: #146c70;
+    color: #fffdf9;
+  }
+
+  ::-moz-selection {
+    background-color: #146c70;
+    color: #fffdf9;
+  }
 }
 
 .tabular-nums {
