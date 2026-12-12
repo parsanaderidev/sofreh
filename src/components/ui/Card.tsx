@@ -20,7 +20,7 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={`bg-white border border-[#ecebe6] rounded-2xl ${paddingClasses[padding]} ${className}`}
+      className={`bg-[#fffdf9] border border-[#e4ddd0] rounded-2xl ${paddingClasses[padding]} ${className}`}
       {...props}
     >
       {children}

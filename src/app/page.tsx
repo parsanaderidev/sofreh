@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { AppShell, type AppTab } from "@/components/AppShell";
-import { BudgetSummaryBar } from "@/components/BudgetSummaryBar";
 import { GroceryListView } from "@/components/GroceryListView";
 import { GuidedSetupFlow } from "@/components/GuidedSetupFlow";
 import { HouseholdSetupModal } from "@/components/HouseholdSetupModal";
@@ -62,17 +61,11 @@ function SofrehAppContent() {
       membersCount={state.household.membersCount}
       groceryCount={aggregatedGroceries.length}
     >
-      {activeTab !== "recipes" && (
-        <BudgetSummaryBar
-          summary={budgetSummary}
-          onEditBudget={() => setSettingsOpen(true)}
-        />
-      )}
-
       {activeTab === "planner" && (
         <WeeklyPlannerView
           weeklyPlan={state.weeklyPlan}
           household={state.household}
+          budgetSummary={budgetSummary}
           customPricesToman={state.grocery.customPricesToman}
           diagnostics={lastDiagnostics}
           onAssignMeal={(day, slot, recipeId, servingsOverride) => {
@@ -119,6 +112,7 @@ function SofrehAppContent() {
         <GroceryListView
           items={aggregatedGroceries}
           pantryStaples={state.household.pantryStaples}
+          budgetSummary={budgetSummary}
           customPricesToman={state.grocery.customPricesToman}
           onToggleItem={toggleGroceryItem}
           onAddManualItem={(item) => {
@@ -133,6 +127,7 @@ function SofrehAppContent() {
             updateIngredientPrice(id, price);
             showToast("قیمت واحد به‌روزرسانی شد");
           }}
+          onCopyList={() => showToast("لیست خرید کپی شد")}
           onGoToPlanner={() => setActiveTab("planner")}
         />
       )}
@@ -143,7 +138,7 @@ function SofrehAppContent() {
         household={state.household}
         onSave={(patch) => {
           updateHousehold(patch);
-          showToast("تنظیمات خانواده ذخیره شد");
+          showToast("تنظیمات سفره ذخیره شد");
         }}
         onRegeneratePlan={() => {
           regeneratePlan();

@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import { AlertTriangle, Clock, Search, X } from "lucide-react";
-import { Card } from "@/components/ui/Card";
 import { MealIllustration } from "@/components/ui/MealIllustration";
 import { INGREDIENT_CATALOG_MAP } from "@/data/ingredients";
 import { RECIPES } from "@/data/recipes";
@@ -30,6 +29,8 @@ const CATEGORIES: ("all" | RecipeCategory)[] = [
   "snack",
 ];
 
+type SortMode = "default" | "cheapest" | "fastest";
+
 export function RecipesView({
   household,
   customPricesToman,
@@ -38,10 +39,11 @@ export function RecipesView({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | RecipeCategory>("all");
   const [onlyCompatible, setOnlyCompatible] = useState(false);
+  const [sortBy, setSortBy] = useState<SortMode>("default");
 
   const filteredRecipes = useMemo(() => {
     const q = query.trim();
-    return RECIPES.filter((recipe) => {
+    const list = RECIPES.filter((recipe) => {
       if (
         onlyCompatible &&
         !isRecipeAllowedForHousehold(recipe, household, INGREDIENT_CATALOG_MAP)
@@ -57,55 +59,93 @@ export function RecipesView({
         INGREDIENT_CATALOG_MAP.get(ing.ingredientId)?.nameFa.includes(q)
       );
     });
-  }, [query, category, onlyCompatible, household]);
+
+    if (sortBy === "cheapest") {
+      return [...list].sort(
+        (a, b) =>
+          calculateRecipeCost(
+            a,
+            household.membersCount,
+            INGREDIENT_CATALOG_MAP,
+            customPricesToman
+          ) -
+          calculateRecipeCost(
+            b,
+            household.membersCount,
+            INGREDIENT_CATALOG_MAP,
+            customPricesToman
+          )
+      );
+    }
+    if (sortBy === "fastest") {
+      return [...list].sort(
+        (a, b) =>
+          a.prepTimeMinutes +
+          a.cookTimeMinutes -
+          (b.prepTimeMinutes + b.cookTimeMinutes)
+      );
+    }
+    return list;
+  }, [query, category, onlyCompatible, sortBy, household, customPricesToman]);
 
   return (
-    <div className="space-y-5">
-      {/* Search & Filters */}
-      <Card padding="md">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+    <div className="space-y-6">
+      {/* Editorial Header & Toolbar */}
+      <header className="space-y-4 pb-4 border-b border-[#e4ddd0]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h1 className="text-base sm:text-lg font-bold text-[#1c1d1b]">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#1f1b18]">
               دستور غذاها
             </h1>
-            <p className="text-xs text-[#62645c] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#5c534a] mt-0.5">
               {toPersianDigits(filteredRecipes.length)} غذا · هزینه هر غذا برای{" "}
               {toPersianDigits(household.membersCount)} نفر محاسبه شده است.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-[#84867e] absolute start-3 top-1/2 -translate-y-1/2" />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 sm:w-60">
+              <Search className="w-4 h-4 text-[#8c8276] absolute start-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="جستجوی غذا یا ماده اولیه..."
-                className="w-full h-10 ps-9 pe-8 rounded-xl border border-[#ecebe6] bg-[#fafaf8] text-sm focus:outline-none focus:ring-2 focus:ring-[#6da338] focus:bg-white"
+                className="w-full h-9 ps-9 pe-8 rounded-xl border border-[#e4ddd0] bg-[#fffdf9] text-sm focus:outline-none focus:ring-2 focus:ring-[#3e6347]"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="پاک‌کردن جستجو"
-                  className="absolute end-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-[#84867e] hover:text-[#1c1d1b] cursor-pointer"
+                  className="absolute end-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-[#8c8276] hover:text-[#1f1b18] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
+            <select
+              aria-label="مرتب‌سازی"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortMode)}
+              className="h-9 px-3 rounded-xl border border-[#e4ddd0] bg-[#fffdf9] text-xs font-medium text-[#1f1b18] focus:outline-none focus:ring-2 focus:ring-[#3e6347]"
+            >
+              <option value="default">مرتب‌سازی: پیشنهادی</option>
+              <option value="cheapest">اقتصادی‌ترین</option>
+              <option value="fastest">سریع‌ترین</option>
+            </select>
+
             <button
               type="button"
               onClick={() => setOnlyCompatible((v) => !v)}
-              className={`h-10 px-3 rounded-xl border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              className={`h-9 px-3 rounded-xl border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 onlyCompatible
-                  ? "bg-[#f1f7eb] border-[#6da338] text-[#456b20]"
-                  : "bg-white border-[#ecebe6] text-[#62645c] hover:bg-[#fafaf8]"
+                  ? "bg-[#e8f0e8] border-[#3e6347] text-[#315039]"
+                  : "bg-[#fffdf9] border-[#e4ddd0] text-[#5c534a] hover:bg-[#f3ede3]"
               }`}
             >
-              سازگار با رژیم و محدودیت من
+              سازگار با رژیم من
             </button>
           </div>
         </div>
@@ -121,8 +161,8 @@ export function RecipesView({
                 onClick={() => setCategory(cat)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#1c1d1b] text-white border-[#1c1d1b]"
-                    : "bg-white text-[#62645c] border-[#ecebe6] hover:bg-[#f3f3ef]"
+                    ? "bg-[#3e6347] text-[#fffdf9] border-[#3e6347]"
+                    : "bg-[#fffdf9] text-[#5c534a] border-[#e4ddd0] hover:bg-[#f3ede3]"
                 }`}
               >
                 {cat === "all" ? "همه غذاها" : RECIPE_CATEGORY_LABELS_FA[cat]}
@@ -130,18 +170,18 @@ export function RecipesView({
             );
           })}
         </div>
-      </Card>
+      </header>
 
       {/* Grid */}
       {filteredRecipes.length === 0 ? (
-        <Card padding="lg" className="text-center">
-          <p className="text-sm font-semibold text-[#1c1d1b]">
+        <div className="bg-[#fffdf9] border border-[#e4ddd0] rounded-2xl p-10 text-center">
+          <p className="text-sm font-semibold text-[#1f1b18]">
             غذایی مطابق با فیلترهای شما پیدا نشد
           </p>
-          <p className="text-xs text-[#62645c] mt-1">
-            عبارت دیگری امتحان کنید یا فیلتر دسته‌بندی را روی «همه غذاها» بگذارید.
+          <p className="text-xs text-[#5c534a] mt-1">
+            عبارت دیگری امتحان کنید یا دسته‌بندی را روی «همه غذاها» بگذارید.
           </p>
-        </Card>
+        </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredRecipes.map((recipe) => {
@@ -162,16 +202,16 @@ export function RecipesView({
                 key={recipe.id}
                 type="button"
                 onClick={() => onSelectRecipe(recipe)}
-                className="group text-right bg-white border border-[#ecebe6] hover:border-[#dcdad3] rounded-2xl overflow-hidden flex flex-col transition-colors cursor-pointer"
+                className="group text-right bg-[#fffdf9] border border-[#e4ddd0] hover:border-[#d3c9b8] rounded-2xl overflow-hidden flex flex-col transition-colors cursor-pointer"
               >
-                <div className="w-full bg-[#f7f7f5] relative">
+                <div className="w-full relative">
                   <MealIllustration
                     src={recipe.image}
                     fallbackKey={recipe.illustrationKey}
                     alt={recipe.nameFa}
                     size="card"
                   />
-                  <span className="absolute top-2.5 start-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/95 text-[#1c1d1b] border border-[#ecebe6]">
+                  <span className="absolute top-2.5 start-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#fffdf9]/95 text-[#1f1b18] border border-[#e4ddd0]">
                     {RECIPE_CATEGORY_LABELS_FA[recipe.category]}
                   </span>
                 </div>
@@ -179,31 +219,31 @@ export function RecipesView({
                 <div className="p-4 flex-1 flex flex-col justify-between gap-3 w-full">
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-sm sm:text-base font-bold text-[#1c1d1b] group-hover:text-[#5b8c2c] transition-colors">
+                      <h2 className="text-sm sm:text-base font-bold text-[#1f1b18] group-hover:text-[#3e6347] transition-colors">
                         {recipe.nameFa}
                       </h2>
                       {!compatible && (
                         <span
                           title="دارای تفاوت با محدودیت‌ها یا وسایل انتخابی شما"
-                          className="text-[#b45309] shrink-0"
+                          className="text-[#b86b35] shrink-0"
                         >
                           <AlertTriangle className="w-4 h-4" />
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#62645c] mt-1.5 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#5c534a] mt-1.5 line-clamp-2 leading-relaxed">
                       {recipe.descriptionFa}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-[#ecebe6] flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 text-xs text-[#62645c]">
-                      <Clock className="w-3.5 h-3.5 text-[#84867e]" />
+                  <div className="pt-3 border-t border-[#e4ddd0] flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-xs text-[#5c534a]">
+                      <Clock className="w-3.5 h-3.5 text-[#8c8276]" />
                       {formatMinutesFa(
                         recipe.prepTimeMinutes + recipe.cookTimeMinutes
                       )}
                     </span>
-                    <span className="text-xs font-bold text-[#5b8c2c]">
+                    <span className="text-xs font-bold text-[#3e6347]">
                       {formatToman(cost)}
                     </span>
                   </div>

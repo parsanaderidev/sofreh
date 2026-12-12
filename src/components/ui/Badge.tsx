@@ -3,10 +3,10 @@ import React from "react";
 type BadgeVariant = "neutral" | "accent" | "warning" | "outline";
 
 const variantClasses: Record<BadgeVariant, string> = {
-  neutral: "bg-[#f3f3ef] text-[#62645c] border-transparent",
-  accent: "bg-[#f1f7eb] text-[#456b20] border-transparent",
-  warning: "bg-[#fef6e7] text-[#b45309] border-[#fde68a]",
-  outline: "bg-white text-[#62645c] border-[#ecebe6]",
+  neutral: "bg-[#f3ede3] text-[#5c534a] border-transparent",
+  accent: "bg-[#e8f0e8] text-[#315039] border-transparent",
+  warning: "bg-[#f7ece2] text-[#b86b35] border-[#ebd2bd]",
+  outline: "bg-[#fffdf9] text-[#5c534a] border-[#e4ddd0]",
 };
 
 export function Badge({

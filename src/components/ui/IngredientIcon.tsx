@@ -122,7 +122,7 @@ export function IngredientIcon({
 
   return (
     <span
-      className={`inline-flex items-center justify-center bg-[#f4f4f0] shrink-0 select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center bg-[#f3ede3]/75 shrink-0 select-none ${sizeClasses[size]} ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

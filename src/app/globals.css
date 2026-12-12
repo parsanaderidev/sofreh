@@ -1,27 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #fafaf8;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f3f3ef;
-  --border-hairline: #ecebe6;
-  --border-strong: #dcdad3;
-  --ink-primary: #1c1d1b;
-  --ink-secondary: #62645c;
-  --ink-muted: #84867e;
-  --accent-primary: #6da338;
-  --accent-primary-hover: #5b8c2c;
-  --accent-soft: #f1f7eb;
-  --warning-ink: #b45309;
-  --warning-soft: #fef6e7;
-  --warning-border: #fde68a;
-  --danger-ink: #b91c1c;
-  --danger-soft: #fef2f2;
+  --surface-linen: #faf7f2;
+  --surface-clay-paper: #f3ede3;
+  --surface-porcelain: #fffdf9;
+  --border-weave: #e4ddd0;
+  --border-strong: #d3c9b8;
+  --ink-walnut: #1f1b18;
+  --ink-stone: #5c534a;
+  --ink-ash: #8c8276;
+  --accent-tarragon: #3e6347;
+  --accent-tarragon-hover: #315039;
+  --tint-herb: #e8f0e8;
+  --accent-saffron: #b86b35;
+  --tint-saffron: #f7ece2;
+  --semantic-sumac: #9e3b33;
+  --tint-sumac: #fbeceb;
 }
 
 @theme inline {
-  --color-background: var(--bg-canvas);
-  --color-foreground: var(--ink-primary);
+  --color-background: var(--surface-linen);
+  --color-foreground: var(--ink-walnut);
   --font-sans: var(--font-peyda);
 }
 
@@ -40,14 +39,13 @@ textarea {
 }
 
 body {
-  background-color: var(--bg-canvas);
-  color: var(--ink-primary);
+  background-color: var(--surface-linen);
+  color: var(--ink-walnut);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: "tnum" on, "lnum" on;
 }
 
-/* Subtle custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -56,7 +54,7 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #dcdad3;
+  background: #d3c9b8;
   border-radius: 9999px;
 }
 

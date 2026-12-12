@@ -86,13 +86,13 @@ export function RecipePickerModal({
     >
       <div className="space-y-4">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#84867e] absolute start-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#8c8276] absolute start-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="جستجوی نام غذا..."
-            className="w-full h-10 ps-9 pe-3 rounded-xl border border-[#ecebe6] bg-[#fafaf8] text-sm focus:outline-none focus:ring-2 focus:ring-[#6da338] focus:bg-white"
+            className="w-full h-10 ps-9 pe-3 rounded-xl border border-[#e4ddd0] bg-[#faf7f2] text-sm focus:outline-none focus:ring-2 focus:ring-[#3e6347] focus:bg-white"
           />
         </div>
 
@@ -106,8 +106,8 @@ export function RecipePickerModal({
                 onClick={() => setCategory(cat)}
                 className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#1c1d1b] text-white border-[#1c1d1b]"
-                    : "bg-white text-[#62645c] border-[#ecebe6] hover:bg-[#f3f3ef]"
+                    ? "bg-[#1f1b18] text-white border-[#1f1b18]"
+                    : "bg-white text-[#5c534a] border-[#e4ddd0] hover:bg-[#f3ede3]"
                 }`}
               >
                 {cat === "all" ? "همه" : RECIPE_CATEGORY_LABELS_FA[cat]}
@@ -117,7 +117,7 @@ export function RecipePickerModal({
         </div>
 
         {filtered.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#62645c]">
+          <div className="py-10 text-center text-sm text-[#5c534a]">
             غذایی مطابق با محدودیت‌ها و جستجوی شما پیدا نشد.
           </div>
         ) : (
@@ -140,8 +140,8 @@ export function RecipePickerModal({
                   }}
                   className={`flex items-center gap-3 p-3 rounded-xl border text-right transition-colors cursor-pointer ${
                     isSelected
-                      ? "border-[#6da338] bg-[#f1f7eb]/60"
-                      : "border-[#ecebe6] bg-white hover:bg-[#fafaf8]"
+                      ? "border-[#3e6347] bg-[#e8f0e8]/60"
+                      : "border-[#e4ddd0] bg-white hover:bg-[#faf7f2]"
                   }`}
                 >
                   <MealIllustration
@@ -152,14 +152,14 @@ export function RecipePickerModal({
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-[#1c1d1b] truncate">
+                      <span className="text-sm font-bold text-[#1f1b18] truncate">
                         {recipe.nameFa}
                       </span>
                       {isSelected && (
-                        <Check className="w-4 h-4 text-[#6da338] shrink-0" />
+                        <Check className="w-4 h-4 text-[#3e6347] shrink-0" />
                       )}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-[#62645c] mt-1">
+                    <div className="flex items-center gap-2 text-xs text-[#5c534a] mt-1">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {formatMinutesFa(
@@ -167,7 +167,7 @@ export function RecipePickerModal({
                         )}
                       </span>
                     </div>
-                    <p className="text-xs font-semibold text-[#5b8c2c] mt-1">
+                    <p className="text-xs font-semibold text-[#3e6347] mt-1">
                       {formatToman(cost)}
                     </p>
                   </div>
